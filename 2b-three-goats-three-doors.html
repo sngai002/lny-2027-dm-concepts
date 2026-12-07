@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2B · Three Goats · Three Doors</title>
+<link rel="stylesheet" href="assets/brand.css">
+<style>
+html, body { height: 100%; overflow: hidden; }
+body {
+  background:
+    radial-gradient(120% 90% at 50% 38%, var(--paper) 0%, var(--stage) 55%, color-mix(in srgb, var(--stage) 82%, var(--grey-1)) 100%);
+  -webkit-font-smoothing: antialiased;
+}
+.stage { position: fixed; inset: 0; perspective: 2600px; perspective-origin: 50% 30%; }
+.floor {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 46%;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--stage) 70%, var(--grey-2)) 140%);
+  pointer-events: none;
+}
+.caption {
+  position: fixed; left: 40px; bottom: 34px; max-width: 420px; color: var(--ntu-blue);
+  font-family: var(--font); pointer-events: none; z-index: 5;
+}
+.caption .k { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--ntu-red); font-weight: 700; }
+.caption .k .cn { font-family: var(--font-cn); letter-spacing: .1em; font-weight: 600; }
+.caption h1 { margin: 4px 0 6px; font-size: 22px; font-weight: 900; text-transform: uppercase; letter-spacing: .01em; line-height: 1.05; }
+.caption p { margin: 0; font-size: 12.5px; line-height: 1.45; color: color-mix(in srgb, var(--ntu-blue) 72%, var(--stage)); }
+.caption p b { font-weight: 700; color: var(--ntu-blue); }
+.controls { position: fixed; right: 36px; bottom: 34px; display: flex; gap: 8px; z-index: 6; font-family: var(--font); }
+.controls button {
+  font: 700 11px/1 var(--font); letter-spacing: .16em; text-transform: uppercase;
+  color: var(--ntu-blue); background: var(--paper); border: 1px solid color-mix(in srgb, var(--ntu-blue) 18%, transparent);
+  border-radius: 999px; padding: 11px 18px; cursor: pointer;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ntu-blue) 6%, transparent), 0 8px 20px -12px color-mix(in srgb, var(--ntu-blue) 50%, transparent);
+  transition: background .2s, color .2s;
+}
+.controls button:hover { background: var(--ntu-blue); color: var(--paper); }
+.controls button.on { background: var(--ntu-blue); color: var(--paper); }
+.controls button:focus-visible { outline: 2px solid var(--ntu-red); outline-offset: 2px; }
+.hint { position: fixed; top: 30px; left: 50%; transform: translateX(-50%); font: 500 11px/1 var(--font); letter-spacing: .18em; text-transform: uppercase; color: var(--grey-1); z-index: 5; pointer-events: none; }
+.foil-text { background: var(--gold-foil); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.paper-grain::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .18;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .55 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+}
+
+@property --ca { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+@property --rx { syntax: '<angle>'; inherits: true; initial-value: 30deg; }
+@property --rz { syntax: '<angle>'; inherits: true; initial-value: -7deg; }
+@property --cx { syntax: '<number>'; inherits: true; initial-value: 74; }
+@property --cy { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --u  { syntax: '<length>'; inherits: true; initial-value: 3.7px; }
+
+.stage { perspective: 2400px; perspective-origin: 50% 20%;
+  transition: --ca 1.6s cubic-bezier(.55,0,.2,1), --rx 1.4s cubic-bezier(.6,0,.25,1), --rz 1.4s cubic-bezier(.6,0,.25,1),
+              --cx 1.4s cubic-bezier(.6,0,.25,1), --cy 1.4s cubic-bezier(.6,0,.25,1), --u 1.4s cubic-bezier(.6,0,.25,1); }
+.stage.closed { --ca: 0deg;    --rx: 34deg; --rz: -9deg; --cx: 74; --cy: 0;  --u: 3.75px; }
+.stage.open   { --ca: -176deg; --rx: 24deg; --rz: 0deg;  --cx: 0;  --cy: 6; --u: 3.45px; }
+
+.rig { position: absolute; left: 50%; top: 47%; width: 0; height: 0; transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateZ(var(--rz)) translate3d(calc(var(--cx) * -1 * var(--u)), calc((105 + var(--cy)) * -1 * var(--u)), 0); }
+.sheet { position: absolute; left: 0; top: 0; width: calc(148 * var(--u)); height: calc(210 * var(--u)); transform-style: preserve-3d; }
+.base .face { box-shadow: 0 0 0 .5px color-mix(in srgb, var(--grey-2) 70%, transparent), 0 calc(.5 * var(--u)) 0 var(--grey-2),
+  0 calc(10 * var(--u)) calc(16 * var(--u)) calc(-4 * var(--u)) rgba(45,32,20,.32), 0 calc(2 * var(--u)) calc(3 * var(--u)) rgba(45,32,20,.18); border-radius: calc(.8 * var(--u)); }
+.cover { transform-origin: 0 50%; transform: translateZ(calc(.32 * var(--u))) rotateY(var(--ca)); }
+.face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.cover .face.front { transform: translateZ(.6px); }
+.cover .face.back  { transform: rotateY(180deg) translateZ(.6px); }
+.cover .face.mid   { transform: none; backface-visibility: visible; }
+.face > svg.art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; }
+.cover .front svg.art { filter: drop-shadow(0 calc(.5 * var(--u)) calc(.7 * var(--u)) rgba(45,32,20,.35)); }
+.cover .mid svg.art { filter: brightness(.8); }
+.lift-shadow { position: absolute; inset: 0; pointer-events: none; transform: translateZ(.2px); border-radius: calc(.8 * var(--u));
+  background: linear-gradient(to right, rgba(45,32,20,.28), transparent 60%); opacity: 0; transition: opacity 1.2s; }
+.stage.open .lift-shadow { opacity: 0; }
+
+/* print typography (mm) */
+.t { position: absolute; font-family: var(--font); color: var(--ntu-blue); }
+.cap { font-size: calc(1.75 * var(--u)); letter-spacing: .2em; text-transform: uppercase; font-weight: 700; }
+.hd { font-size: calc(8.4 * var(--u)); line-height: .93; font-weight: 900; text-transform: uppercase; letter-spacing: -.005em; }
+.hd em { font-style: normal; color: var(--ntu-red); }
+.cn { font-family: var(--font-cn); }
+.cnbig { font-size: calc(7 * var(--u)); font-weight: 700; letter-spacing: .18em; line-height: 1; }
+.body { font-size: calc(2.15 * var(--u)); line-height: 1.45; }
+.body p { margin: 0 0 calc(1.3 * var(--u)); }
+.sig b { display: block; font-weight: 700; }
+.sig { color: var(--ntu-red); font-size: calc(1.95 * var(--u)); line-height: 1.35; }
+.lbl { font-size: calc(1.7 * var(--u)); letter-spacing: .2em; text-transform: uppercase; font-weight: 700; color: var(--ntu-red); text-align: center; }
+.lbl.inv { color: var(--paper); }
+.quote { font-size: calc(2.75 * var(--u)); line-height: 1.28; font-weight: 500; }
+.quote::before { content: "\201C"; display: block; font-size: calc(8 * var(--u)); line-height: .55; height: calc(3.6 * var(--u)); font-weight: 900; color: var(--ntu-red); }
+.attr { font-size: calc(1.8 * var(--u)); line-height: 1.4; margin-top: calc(1.8 * var(--u)); color: var(--blue-mid); }
+.attr b { color: var(--ntu-blue); }
+.big { font-size: calc(3.2 * var(--u)); font-weight: 900; text-transform: uppercase; line-height: 1; }
+.pct { font-size: calc(8.4 * var(--u)); font-weight: 900; line-height: .85; color: var(--ntu-red); }
+.small { font-size: calc(1.8 * var(--u)); line-height: 1.4; }
+.qr { width: calc(19 * var(--u)); margin: 0 auto; }
+.qr svg { display: block; width: 100%; height: auto; }
+.rule { height: calc(.35 * var(--u)); background: var(--gold-foil); margin: calc(3 * var(--u)) 0; }
+.photo svg { display: block; width: 100%; height: 100%; }
+img.logo { position: absolute; display: block; }
+.fund { font-size: calc(1.7 * var(--u)); line-height: 1.4; color: var(--blue-mid); }
+.fund b { color: var(--ntu-blue); }
+.seal { background: var(--ntu-red); border-radius: calc(1.2 * var(--u)); color: var(--paper); font-family: var(--font-cn); font-weight: 700; font-size: calc(6.2 * var(--u)); line-height: 1.02; writing-mode: vertical-rl; text-align: center; padding: calc(2.6 * var(--u)) calc(2.2 * var(--u)); letter-spacing: .06em; box-shadow: inset 0 0 0 calc(.6 * var(--u)) var(--ntu-red), inset 0 0 0 calc(.9 * var(--u)) var(--paper); transform: rotate(-3deg); }
+.walk { position: absolute; display: flex; align-items: flex-end; justify-content: space-around; }
+.walk figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: calc(1.2 * var(--u)); }
+.walk svg { display: block; height: auto; }
+.walk figcaption { font-size: calc(1.6 * var(--u)); letter-spacing: .2em; text-transform: uppercase; font-weight: 700; color: var(--gold-dark); }
+.cover-hit { position: absolute; inset: 0; cursor: pointer; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" style="stop-color:var(--gold-dark)"/><stop offset=".28" style="stop-color:var(--gold-light)"/>
+      <stop offset=".5" style="stop-color:var(--gold)"/><stop offset=".7" style="stop-color:var(--gold-light)"/>
+      <stop offset="1" style="stop-color:var(--gold-dark)"/>
+      <animateTransform attributeName="gradientTransform" type="translate" values="-.25 0; .25 0; -.25 0" dur="7s" repeatCount="indefinite"/>
+    </linearGradient>
+    <linearGradient id="foilU" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="148" y2="210">
+      <stop offset="0" style="stop-color:var(--gold-dark)"/><stop offset=".22" style="stop-color:var(--gold-light)"/>
+      <stop offset=".42" style="stop-color:var(--gold)"/><stop offset=".6" style="stop-color:var(--gold-light)"/>
+      <stop offset=".8" style="stop-color:var(--gold)"/><stop offset="1" style="stop-color:var(--gold-dark)"/>
+      <animateTransform attributeName="gradientTransform" type="translate" values="-30 0; 30 0; -30 0" dur="8s" repeatCount="indefinite"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="stage closed" id="stage">
+  <div class="floor"></div>
+  <div class="rig" id="rig">
+    <div class="sheet base"><div class="face front paper-grain" id="inner"></div></div>
+    <div class="sheet cover" id="cover">
+      <div class="face mid" id="coverMid"></div>
+      <div class="face back paper-grain" id="coverBack"></div>
+      <div class="face front paper-grain" id="coverFront"></div>
+    </div>
+  </div>
+</div>
+
+<div class="hint" id="hint">Click the card to lift the cover</div>
+<div class="caption">
+  <div class="k">Concept 2 · Three Goats <span class="cn">三羊开泰</span></div>
+  <h1>2B · Three Doors</h1>
+  <p>A5 card with three arched die-cut windows, a goat peeking through each. Lift the cover and every window becomes a panel: <b>your gift, the student, the future</b>.</p>
+  <p style="margin-top:6px">A5 portrait 148 × 210 mm, opens to 296 × 210 mm · white 350gsm, gold foil arch lines</p>
+</div>
+<div class="controls"><button id="toggle">Lift cover</button></div>
+
+<script>
+/* Goat art helpers: return inline SVG markup strings. Colours are CSS var expressions. */
+function goatSide(o) {
+  // side view, facing right. viewBox 0 0 220 172, hooves rest on y=164
+  o = Object.assign({ body: 'var(--paper)', shade: 'var(--grey-3)', line: 'var(--ntu-blue)', horn: 'var(--gold)', hoof: 'var(--ntu-blue)', ear: 'var(--grey-3)', eye: 'var(--ntu-blue)', scarf: 'var(--ntu-red)', leg: 0 }, o);
+  const L = o.leg; // walking phase -1..1
+  const leg = (x, top, dx, fill) => `<path fill="${fill}" d="M${x} ${top} L${x + 13} ${top} L${x + 11.5 + dx} 156 L${x + 1.5 + dx} 156 Z"/><path fill="${o.hoof}" d="M${x + dx} 154 L${x + 13 + dx} 154 L${x + 13.5 + dx} 162 Q${x + 13.5 + dx} 164 ${x + 11.5 + dx} 164 L${x + 1.5 + dx} 164 Q${x - 0.5 + dx} 164 ${x - 0.5 + dx} 162 Z"/>`;
+  return `<svg viewBox="0 0 220 172" class="goat-side" overflow="visible">
+  ${leg(62, 104, -7 * L, o.shade)}${leg(140, 104, 7 * L, o.shade)}
+  <path fill="${o.body}" d="M52 74 C42 68 36 58 40 47 C46 53 54 61 62 67 Z"/>
+  ${leg(80, 108, 7 * L, o.body)}${leg(154, 104, -7 * L, o.body)}
+  <path fill="${o.body}" d="M48 90 C48 72 62 64 82 64 L136 64 C152 64 160 72 164 86 L166 100 C166 116 156 124 140 124 L126 124 L121 131 L115 124 L101 124 L96 131 L91 124 L72 124 C56 124 48 108 48 90 Z"/>
+  <path fill="${o.body}" d="M138 72 C142 58 148 46 156 38 L176 46 C172 60 168 78 166 98 C154 94 144 86 138 72 Z"/>
+  <path fill="none" stroke="${o.line}" stroke-opacity=".28" stroke-width="2.2" stroke-linecap="round" d="M68 82 C74 77 82 77 88 82 M96 76 C102 71 110 71 116 76 M80 100 C86 95 94 95 100 100 M110 94 C116 89 124 89 130 94"/>
+  <path fill="${o.scarf}" d="M146 80 C154 87 164 89 172 86 L171 96 C162 98 152 95 143 89 Z"/>
+  <path fill="${o.scarf}" d="M152 90 L145 108 L154 105 L159 93 Z"/>
+  <g transform="translate(168 48) scale(1.22) translate(-168 -48)">
+    <path fill="${o.horn}" d="M162 26 C158 10 144 2 130 5 C123 7 121 13 125 16 C136 11 148 14 154 30 Z"/>
+    <path fill="none" stroke="${o.line}" stroke-opacity=".35" stroke-width="2" stroke-linecap="round" d="M136 8 L138 14 M144 8 L145 15 M150 13 L150 19"/>
+    <path fill="${o.body}" d="M154 34 C156 22 166 16 176 20 C183 23 188 31 193 40 L201 52 C205 59 201 67 193 67 L183 67 C172 67 164 61 160 51 Z"/>
+    <path fill="${o.shade}" d="M181 66 C186 74 188 82 185 92 C179 85 175 76 173 66 Z"/>
+    <path fill="${o.ear}" d="M161 37 C150 33 138 37 131 47 C143 51 155 47 165 42 Z"/>
+    <ellipse fill="${o.eye}" cx="178" cy="35" rx="4" ry="4.6"/>
+    <circle fill="${o.body}" cx="179.4" cy="33.4" r="1.4"/>
+    <path fill="none" stroke="${o.line}" stroke-width="2" stroke-linecap="round" d="M195 54 l3 -1.4 M189 61 C192 63 196 62 198 60"/>
+    <ellipse fill="${o.cheek || o.scarf}" fill-opacity=".35" cx="184" cy="50" rx="4.5" ry="3"/>
+  </g>
+</svg>`;
+}
+
+function goatFront(o) {
+  // front view head (+ optional hooves). viewBox 0 0 200 200, chin ~148, beard to 180
+  o = Object.assign({ face: 'var(--paper)', shade: 'var(--grey-3)', horn: 'var(--gold)', hornLine: 'var(--gold-dark)', inner: 'var(--red-pink)', line: 'var(--ntu-blue)', cheek: 'var(--red-pink)', mood: 'open' }, o);
+  const eyes = o.mood === 'happy'
+    ? `<path fill="none" stroke="${o.line}" stroke-width="3.6" stroke-linecap="round" d="M76 94 C80 87 88 87 92 94 M108 94 C112 87 120 87 124 94"/>`
+    : `<ellipse fill="${o.line}" cx="84" cy="94" rx="6.2" ry="7.4"/>
+       <ellipse fill="${o.line}" cx="116" cy="94" rx="6.2" ry="7.4"/>
+       <circle fill="var(--paper)" cx="86.4" cy="91" r="2.2"/><circle fill="var(--paper)" cx="118.4" cy="91" r="2.2"/>
+       <path fill="none" stroke="${o.line}" stroke-width="2.4" stroke-linecap="round" d="M75 86 C78 82 82 81 86 82 M125 86 C122 82 118 81 114 82"/>`;
+  return `<svg viewBox="0 0 200 200" class="goat-front" overflow="visible">
+  <path fill="${o.horn}" d="M86 58 C80 36 68 20 50 14 C42 12 36 16 38 24 C40 28 46 26 52 28 C64 34 72 46 76 64 Z"/>
+  <path fill="${o.horn}" d="M114 58 C120 36 132 20 150 14 C158 12 164 16 162 24 C160 28 154 26 148 28 C136 34 128 46 124 64 Z"/>
+  <path fill="none" stroke="${o.hornLine}" stroke-width="2.4" stroke-linecap="round" d="M58 21 L62 29 M67 28 L70 36 M73 38 L76 46 M142 21 L138 29 M133 28 L130 36 M127 38 L124 46"/>
+  <path fill="${o.face}" d="M72 80 C56 70 34 70 18 82 C30 94 54 96 74 92 Z"/>
+  <path fill="${o.face}" d="M128 80 C144 70 166 70 182 82 C170 94 146 96 126 92 Z"/>
+  <path fill="${o.inner}" d="M66 82 C54 77 40 77 30 82 C40 88 54 89 66 87 Z"/>
+  <path fill="${o.inner}" d="M134 82 C146 77 160 77 170 82 C160 88 146 89 134 87 Z"/>
+  <path fill="${o.shade}" d="M92 146 C94 160 98 170 102 180 C106 168 110 158 108 146 Z"/>
+  <path fill="${o.face}" d="M100 50 C122 50 134 64 133 84 C132 104 126 124 116 140 C110 148 90 148 84 140 C74 124 68 104 67 84 C66 64 78 50 100 50 Z"/>
+  <path fill="${o.shade}" d="M83 57 C87 48 94 45 100 51 C106 45 113 48 117 57 C111 59 105 63 100 66 C95 63 89 59 83 57 Z"/>
+  <path fill="${o.shade}" d="M100 112 C114 112 122 120 120 132 C118 142 110 148 100 148 C90 148 82 142 80 132 C78 120 86 112 100 112 Z"/>
+  ${eyes}
+  <ellipse fill="${o.cheek}" fill-opacity=".55" cx="75" cy="111" rx="7" ry="4.5"/>
+  <ellipse fill="${o.cheek}" fill-opacity=".55" cx="125" cy="111" rx="7" ry="4.5"/>
+  <path fill="none" stroke="${o.line}" stroke-width="2.8" stroke-linecap="round" d="M93 124 C96 121 98 122 99 126 M107 124 C104 121 102 122 101 126 M92 134 C96 139 104 139 108 134"/>
+  ${o.hooves ? `<g fill="${o.face}"><rect x="46" y="176" width="28" height="40" rx="10"/><rect x="126" y="176" width="28" height="40" rx="10"/></g>
+  <g fill="${o.hoofC || o.line}"><path d="M44 184 C44 172 50 166 60 166 C70 166 76 172 76 184 Z"/><path d="M124 184 C124 172 130 166 140 166 C150 166 156 172 156 184 Z"/></g>
+  <path stroke="${o.face}" stroke-width="2.4" stroke-linecap="round" d="M60 169 L60 182 M140 169 L140 182"/>` : ''}
+</svg>`;
+}
+
+/* ---- shared helpers ---- */
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+
+function qrSVG(seed, fg, bg) {
+  fg = fg || 'var(--ntu-blue)'; bg = bg || 'var(--paper)';
+  const N = 25, r = rng(seed || 7); let m = '';
+  const inFinder = (x, y) => (x < 8 && y < 8) || (x > N - 9 && y < 8) || (x < 8 && y > N - 9);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    if (inFinder(x, y)) continue;
+    if (x > 15 && x < 21 && y > 15 && y < 21) continue; // alignment pattern area
+    if (y === 6 || x === 6) { if ((x + y) % 2 === 0) m += `M${x} ${y}h1v1h-1z`; continue; }
+    if (r() > 0.52) m += `M${x} ${y}h1v1h-1z`;
+  }
+  const finder = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7" fill="${fg}"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" fill="${bg}"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" fill="${fg}"/>`;
+  return `<svg viewBox="-2 -2 ${N + 4} ${N + 4}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${N + 4}" height="${N + 4}" fill="${bg}"/>
+    <path d="${m}" fill="${fg}"/>${finder(0, 0)}${finder(N - 7, 0)}${finder(0, N - 7)}
+    <rect x="16" y="16" width="5" height="5" fill="${fg}"/><rect x="17" y="17" width="3" height="3" fill="${bg}"/><rect x="18" y="18" width="1" height="1" fill="${fg}"/></svg>`;
+}
+
+function photoSVG(o) {
+  // duotone silhouette portrait placeholder
+  o = Object.assign({ bg: 'var(--blue-mid)', fig: 'var(--ntu-blue)', rim: 'var(--ntu-red)', label: 'var(--paper)', shape: 'rect' }, o);
+  const id = 'ph' + Math.random().toString(36).slice(2, 7);
+  const clip = o.shape === 'circle' ? `<circle cx="50" cy="50" r="50"/>` : o.shape === 'arch' ? `<path d="M0 100 V45 A50 45 0 0 1 100 45 V100 Z"/>` : `<rect width="100" height="100" rx="4"/>`;
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><defs><clipPath id="${id}">${clip}</clipPath>
+    <pattern id="${id}d" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".55" fill="${o.fig}" fill-opacity=".35"/></pattern></defs>
+    <g clip-path="url(#${id})">
+      <rect width="100" height="100" fill="${o.bg}"/>
+      <rect width="100" height="100" fill="url(#${id}d)"/>
+      <circle cx="78" cy="22" r="26" fill="${o.rim}" fill-opacity=".55"/>
+      <path d="M14 104 C16 80 30 70 50 70 C70 70 84 80 86 104 Z" fill="${o.fig}"/>
+      <path d="M50 70 C42 70 36 78 36 78 L50 92 L64 78 C64 78 58 70 50 70 Z" fill="${o.rim}" fill-opacity=".8"/>
+      <ellipse cx="50" cy="46" rx="15" ry="18" fill="${o.fig}"/>
+      <path d="M35 44 C34 30 42 24 51 24 C61 24 67 31 66 44 C62 36 56 33 48 34 C42 35 38 39 35 44 Z" fill="${o.fig}"/>
+      <rect x="44" y="58" width="12" height="14" fill="${o.fig}"/>
+    </g>
+    <text x="50" y="${o.shape === 'circle' ? 92 : 95}" text-anchor="middle" font-family="PF Din Text, sans-serif" font-size="5.2" letter-spacing=".6" fill="${o.label}" fill-opacity=".85">STUDENT PHOTO</text></svg>`;
+}
+
+function initialState(def) {
+  const q = new URLSearchParams(location.search);
+  return (q.get('state') || location.hash.replace('#', '') || def);
+}
+
+
+const U = v => `calc(${v} * var(--u))`;
+const at = (l, t, w, h) => `left:${U(l)};top:${U(t)};${w != null ? `width:${U(w)};` : ''}${h != null ? `height:${U(h)};` : ''}`;
+const LOGO = 'assets/ntu-logo.png';
+
+/* arch geometry (mm, cover coordinates) */
+const ARCH = [ { x: 12, top: 40, w: 36 }, { x: 56, top: 31, w: 36 }, { x: 100, top: 40, w: 36 } ];
+const BOT = 122;
+function archPath(x, top, w, bot) { const r = w / 2; return `M${x} ${bot} V${top + r} A${r} ${r} 0 0 1 ${x + w} ${top + r} V${bot} Z`; }
+const off = (a, d) => archPath(a.x - d, a.top - d, a.w + 2 * d, BOT + d);
+const mirror = a => ({ x: 148 - a.x - a.w, top: a.top, w: a.w });
+const FRAME = ['var(--ntu-red)', 'var(--ntu-blue)', 'var(--ntu-red)'];
+const WIN = ['var(--ntu-blue)', 'var(--ntu-red)', 'var(--ntu-blue)'];
+const rect = 'M0.8 0 H147.2 Q148 0 148 .8 V209.2 Q148 210 147.2 210 H.8 Q0 210 0 209.2 V.8 Q0 0 .8 0 Z';
+
+function coverSVG(arches, side) {
+  const holes = arches.map(a => archPath(a.x, a.top, a.w, BOT)).join(' ');
+  const id = 'cc' + side;
+  const frames = arches.map((a, i) => side === 'front'
+      ? `<path d="${off(a, 0)}" fill="none" style="stroke:${FRAME[i]}" stroke-width="7"/>
+         <path d="${off(a, 5.2)}" fill="none" stroke="url(#foilU)" stroke-width=".7"/>
+         <path d="${off(a, 6.8)}" fill="none" stroke="url(#foilU)" stroke-width=".25"/>`
+      : `<path d="${off(a, 0)}" fill="none" style="stroke:var(--grey-3)" stroke-width="3"/>`).join('');
+  return `<svg class="art" viewBox="0 0 148 210"><defs><clipPath id="${id}"><path d="${rect} ${holes}" clip-rule="evenodd"/></clipPath></defs>
+    <path d="${rect} ${holes}" fill-rule="evenodd" style="fill:var(--paper)"/>
+    <g clip-path="url(#${id})">${frames}
+    ${side === 'front' ? `<path d="M0 196 H148 V210 H0 Z" style="fill:var(--ntu-blue)"/><path d="M0 195.6 H148" stroke="url(#foilU)" stroke-width=".6"/>` : ''}
+    </g></svg>`;
+}
+
+/* goats inside each window */
+const GOATS = [
+  goatFront({ face: 'var(--paper)', shade: 'var(--grey-3)', horn: 'url(#foil)', hornLine: 'var(--gold-dark)', inner: 'var(--red-pink)', line: 'var(--ntu-blue)', cheek: 'var(--red-pink)' }),
+  goatFront({ face: 'var(--paper)', shade: 'var(--grey-2)', horn: 'url(#foil)', hornLine: 'var(--gold-dark)', inner: 'var(--red-pink)', line: 'var(--ntu-blue)', cheek: 'var(--red-pink)', mood: 'happy' }),
+  goatFront({ face: 'url(#foil)', shade: 'var(--gold-light)', horn: 'var(--paper)', hornLine: 'var(--gold)', inner: 'var(--gold-dark)', line: 'var(--ntu-blue)', cheek: 'var(--ntu-red)' })
+];
+function innerSVG() {
+  let s = `<svg class="art" viewBox="0 0 148 210"><defs>`;
+  ARCH.forEach((a, i) => s += `<clipPath id="win${i}"><path d="${off(a, 2.5)}"/></clipPath><clipPath id="gw${i}"><path d="${off(a, .6)}"/></clipPath>`);
+  s += `</defs><path d="${rect}" style="fill:var(--paper)"/>`;
+  ARCH.forEach((a, i) => {
+    const cx = a.x + a.w / 2, gw = 54, gx = cx - gw / 2, gy = BOT - 16 - 0.9 * gw + 24;
+    const r = rng(i + 3); let dots = '';
+    for (let k = 0; k < 14; k++) dots += `<circle cx="${(a.x + r() * a.w).toFixed(1)}" cy="${(a.top + r() * 40).toFixed(1)}" r="${(.2 + r() * .35).toFixed(2)}" fill="var(--gold-light)" fill-opacity="${(.4 + r() * .5).toFixed(2)}"/>`;
+    s += `<g clip-path="url(#win${i})">
+      <path d="${off(a, 2.5)}" style="fill:${WIN[i]}"/>
+      ${dots}
+      <circle cx="${cx}" cy="${BOT - 16 - 0.9 * gw + 0.42 * gw}" r="${a.w * .4}" fill="${i === 1 ? 'var(--red-2)' : 'var(--blue-mid)'}" fill-opacity=".55"/>
+      <path d="M${a.x - 3} ${BOT - 6} Q${cx} ${BOT - 14} ${a.x + a.w + 3} ${BOT - 6} V${BOT + 3} H${a.x - 3} Z" fill="${i === 1 ? 'var(--red-wine)' : 'var(--ntu-blue)'}" fill-opacity=".6"/>
+      <g clip-path="url(#gw${i})"><svg x="${gx}" y="${gy - 24}" width="${gw}" height="${gw}" viewBox="0 0 200 200" overflow="visible">${GOATS[i].replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</svg></g>
+    </g>`;
+  });
+  // column separators
+  s += `<path d="M52 128 V196 M96 128 V196" style="stroke:var(--grey-3)" stroke-width=".3"/>`;
+  s += `<path d="M0 200 H148 V210 H0 Z" style="fill:var(--ntu-blue)"/><path d="M0 199.6 H148" stroke="url(#foilU)" stroke-width=".5"/>`;
+  return s + `</svg>`;
+}
+
+/* ---------- build faces ---------- */
+document.getElementById('coverFront').innerHTML = coverSVG(ARCH, 'front') + `
+  <div class="t cap" style="${at(12, 12.2, 124)};display:flex;justify-content:space-between;color:var(--ntu-red);font-size:${U(2.2)}"><span>Lunar New Year 2027</span><span style="color:var(--ntu-blue)">Year of the Goat</span></div>
+  <div class="t" style="${at(12, 17.6, 124)};height:${U(.25)};background:var(--gold-foil)"></div>
+  <div class="t lbl" style="${at(8, 131.2, 44)}">You</div>
+  <div class="t lbl" style="${at(52, 131.2, 44)};color:var(--ntu-blue)">A student</div>
+  <div class="t lbl" style="${at(96, 131.2, 44)}">The future</div>
+  <div class="t hd" style="${at(12, 140, 126)};font-size:${U(9.4)}">Three goats,<br><em>one fresh start</em></div>
+  <div class="t body" style="${at(12, 161, 100)};font-size:${U(2.7)};color:var(--blue-mid)">An old Lunar New Year saying promises that three goats bring a fresh start. This year, open a door for an NTU student.</div>
+  <img class="logo" src="${LOGO}" alt="NTU Singapore" style="${at(12, 175.5, 37)}">
+  <div class="t seal" style="${at(117, 171, 20, 20)}">三羊开泰</div>
+  <div class="t cap" style="${at(12, 201.4, 124)};color:var(--gold-light);display:flex;justify-content:space-between;font-size:${U(1.6)}"><span>SG60 Bursary Fund</span><span>ntu.edu.sg/giving</span></div>
+  <div class="cover-hit"></div>`;
+
+document.getElementById('coverMid').innerHTML = coverSVG(ARCH, 'mid');
+
+const M = ARCH.map(mirror);
+document.getElementById('coverBack').innerHTML = coverSVG(M, 'back') + `
+  <div class="t" style="${at(12, 11, 124)};display:flex;align-items:baseline;justify-content:space-between">
+    <span class="cn cnbig" style="color:var(--ntu-red)">三羊开泰</span><span class="cap" style="color:var(--gold)">Sān yáng kāi tài</span></div>
+  <div class="t" style="${at(12, 20.5, 124)};height:${U(.25)};background:var(--gold-foil)"></div>
+  <div class="t body" style="${at(12, 129, 124)};font-size:${U(2.75)};line-height:1.45">
+    <p style="font-size:${U(4.6)};line-height:1.08;text-transform:uppercase;font-weight:900;margin-bottom:${U(2.4)}">Three goats bring <span style="color:var(--ntu-red)">a fresh start</span></p>
+    <p>羊 <span style="color:var(--blue-mid)">(goat)</span> sounds like 阳 <span style="color:var(--blue-mid)">(sun)</span>: the returning light of spring. In this card the three goats are <b>you</b>, <b>a student</b> and <b>the future</b> you open together.</p>
+    <p style="color:var(--blue-mid)">Lift each door's story on the right. Every gift to the SG60 Bursary Fund helps a student start the year with one less worry.</p>
+  </div>
+  <div class="walk" style="${at(14, 160, 120, 24)}">${[[13,'You'],[16.5,'A student'],[20,'The future']].map(([h,c],i)=>`<figure><svg viewBox="0 -10 220 182" style="width:${U(h*1.21)}">${goatSide({ body: 'url(#foil)', shade: 'var(--gold)', line: 'var(--gold-dark)', horn: 'var(--gold-dark)', hoof: 'var(--gold-dark)', ear: 'var(--gold)', eye: 'var(--gold-dark)', scarf: 'var(--ntu-red)', cheek: 'var(--gold-dark)', leg: i % 2 ? -1 : 1 }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</svg><figcaption>${c}</figcaption></figure>`).join('')}</div>
+  <div class="t" style="${at(12, 186, 124)};height:${U(.25)};background:var(--gold-foil)"></div>
+  <div class="t fund" style="${at(12, 189.5, 124)}">Interested in establishing a named fund?<br>Contact <b>Jonathan Goh</b> at <b>jonathan.goh@ntu.edu.sg</b></div>
+  <div class="cover-hit"></div>`;
+
+document.getElementById('inner').innerHTML = innerSVG() + `
+  <div class="t lbl" style="${at(12, 126.4, 36)}">01 · Your gift</div>
+  <div class="t lbl" style="${at(56, 126.4, 36)};color:var(--ntu-blue)">02 · The student</div>
+  <div class="t lbl" style="${at(100, 126.4, 36)}">03 · The future</div>
+  <!-- column 1: letter -->
+  <div class="t body" style="${at(9, 131.5, 41)};font-size:${U(2.0)};line-height:1.42">
+    <p>Dear Alumni,</p>
+    <p>As we welcome the Year of the Goat, a season of kindness, togetherness and fresh starts, we invite you to open a door for an NTU student.</p>
+    <p>Qualifying donations to NTU are eligible for a 250% tax deduction. As a token of our thanks, you will receive an exclusive NTU Lunar New Year gift when you give a minimum of S$5.</p>
+    <p>Wishing you and your loved ones good health and prosperity in the new year.</p>
+    <div class="sig"><b>Esther Quek</b>Senior Assistant Director, Annual Giving, University Advancement Office</div>
+  </div>
+  <!-- column 2: student -->
+  <div class="t photo" style="${at(61, 131.5, 26, 27)}">${photoSVG({ shape: 'circle', bg: 'var(--blue-light)', fig: 'var(--ntu-blue)', rim: 'var(--ntu-red)' })}</div>
+  <div class="t" style="${at(55, 161.5, 38)}">
+    <div class="quote" style="font-size:${U(2.45)}">Your support gave me the peace of mind to focus on my studies and on my family. One day, I hope to do the same for another student.</div>
+    <div class="attr"><b>Student Name</b><br>Year 2, School of X<br>Recipient of the SG60 Bursary</div>
+  </div>
+  <!-- column 3: future -->
+  <div class="t" style="${at(99, 131, 42)};text-align:center">
+    <div class="qr">${qrSVG(31)}</div>
+    <div class="cap" style="color:var(--ntu-red);margin-top:${U(1.2)};font-size:${U(1.7)}">Scan to give</div>
+    <div class="small" style="color:var(--blue-mid)">ntu.edu.sg/giving</div>
+    <div class="rule" style="margin:${U(2.4)} ${U(3)}"></div>
+    <div class="big">Give by<br><span style="color:var(--ntu-red)">28 Feb 2027</span></div>
+    <div class="small" style="margin-top:${U(1)}">and receive an exclusive NTU Year of the Goat gift (red packet set or mini goat plush). Min. S$5.</div>
+    <div class="rule" style="margin:${U(2.4)} ${U(3)}"></div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:${U(1.4)}"><span class="pct">250%</span><span class="cap" style="text-align:left;line-height:1.2;font-size:${U(1.6)}">Tax<br>deduction</span></div>
+    <div class="small" style="font-size:${U(1.45)};margin-top:${U(1)};color:var(--blue-mid)">On qualifying donations to NTU Singapore, an approved Institution of a Public Character (IPC), in support of education.</div>
+  </div>
+  <div class="t cap" style="${at(9, 203.2, 130)};color:var(--gold-light);display:flex;justify-content:space-between;font-size:${U(1.5)}"><span>Nanyang Technological University Singapore</span><span>Year of the Goat 2027</span></div>`;
+
+/* ---------- state ---------- */
+const stage = document.getElementById('stage'), btn = document.getElementById('toggle'), hint = document.getElementById('hint');
+function set(s) {
+  s = s === 'open' ? 'open' : 'closed';
+  stage.classList.toggle('open', s === 'open'); stage.classList.toggle('closed', s === 'closed');
+  btn.textContent = s === 'open' ? 'Close cover' : 'Lift cover';
+  hint.textContent = s === 'open' ? 'Click the cover to close' : 'Click the card to lift the cover';
+  history.replaceState(null, '', '#' + s);
+}
+btn.onclick = () => set(stage.classList.contains('open') ? 'closed' : 'open');
+document.getElementById('cover').addEventListener('click', () => btn.click());
+(function () { stage.style.transition = 'none'; set(initialState('closed')); stage.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => stage.style.transition = '')); })();
+</script>
+<script src="assets/nav.js"></script>
+</body>
+</html>

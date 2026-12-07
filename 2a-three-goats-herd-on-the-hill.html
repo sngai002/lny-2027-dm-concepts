@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2A · Three Goats · Herd on the Hill</title>
+<link rel="stylesheet" href="assets/brand.css">
+<style>
+html, body { height: 100%; overflow: hidden; }
+body {
+  background:
+    radial-gradient(120% 90% at 50% 38%, var(--paper) 0%, var(--stage) 55%, color-mix(in srgb, var(--stage) 82%, var(--grey-1)) 100%);
+  -webkit-font-smoothing: antialiased;
+}
+.stage { position: fixed; inset: 0; perspective: 2600px; perspective-origin: 50% 30%; }
+.floor {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 46%;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--stage) 70%, var(--grey-2)) 140%);
+  pointer-events: none;
+}
+.caption {
+  position: fixed; left: 40px; bottom: 34px; max-width: 420px; color: var(--ntu-blue);
+  font-family: var(--font); pointer-events: none; z-index: 5;
+}
+.caption .k { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--ntu-red); font-weight: 700; }
+.caption .k .cn { font-family: var(--font-cn); letter-spacing: .1em; font-weight: 600; }
+.caption h1 { margin: 4px 0 6px; font-size: 22px; font-weight: 900; text-transform: uppercase; letter-spacing: .01em; line-height: 1.05; }
+.caption p { margin: 0; font-size: 12.5px; line-height: 1.45; color: color-mix(in srgb, var(--ntu-blue) 72%, var(--stage)); }
+.caption p b { font-weight: 700; color: var(--ntu-blue); }
+.controls { position: fixed; right: 36px; bottom: 34px; display: flex; gap: 8px; z-index: 6; font-family: var(--font); }
+.controls button {
+  font: 700 11px/1 var(--font); letter-spacing: .16em; text-transform: uppercase;
+  color: var(--ntu-blue); background: var(--paper); border: 1px solid color-mix(in srgb, var(--ntu-blue) 18%, transparent);
+  border-radius: 999px; padding: 11px 18px; cursor: pointer;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ntu-blue) 6%, transparent), 0 8px 20px -12px color-mix(in srgb, var(--ntu-blue) 50%, transparent);
+  transition: background .2s, color .2s;
+}
+.controls button:hover { background: var(--ntu-blue); color: var(--paper); }
+.controls button.on { background: var(--ntu-blue); color: var(--paper); }
+.controls button:focus-visible { outline: 2px solid var(--ntu-red); outline-offset: 2px; }
+.hint { position: fixed; top: 30px; left: 50%; transform: translateX(-50%); font: 500 11px/1 var(--font); letter-spacing: .18em; text-transform: uppercase; color: var(--grey-1); z-index: 5; pointer-events: none; }
+.foil-text { background: var(--gold-foil); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.paper-grain::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .18;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .55 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+}
+
+@property --u  { syntax: '<length>'; inherits: true; initial-value: 3.9px; }
+@property --cx { syntax: '<number>'; inherits: true; initial-value: 105; }
+@property --cz { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --ry { syntax: '<angle>';  inherits: true; initial-value: -26deg; }
+@property --rx { syntax: '<angle>';  inherits: true; initial-value: -10deg; }
+@property --a1 { syntax: '<angle>';  inherits: true; initial-value: 176deg; }
+@property --a2 { syntax: '<angle>';  inherits: true; initial-value: -174deg; }
+@property --lift { syntax: '<number>'; inherits: true; initial-value: 46; }
+
+.stage {
+  --rx: -10deg;
+  transition: --u 1.25s cubic-bezier(.65,0,.25,1), --cx 1.25s cubic-bezier(.65,0,.25,1), --cz 1.25s cubic-bezier(.65,0,.25,1),
+              --ry 1.25s cubic-bezier(.65,0,.25,1), --rx 1.25s cubic-bezier(.65,0,.25,1), --lift 1.25s cubic-bezier(.65,0,.25,1),
+              --a1 1.4s cubic-bezier(.6,0,.2,1), --a2 1.4s cubic-bezier(.6,0,.2,1) .12s;
+}
+.stage.closed { --u: 4.4px;  --cx: 112;   --cz: -10;  --ry: -27deg; --a1: 176deg; --a2: -174deg; --lift: 50; }
+.stage.open   { --u: 2.42px; --cx: 290;   --cz: -49;  --ry: -3deg;  --a1: 28deg;  --a2: -56deg;  --lift: 42; --rx: -9deg; }
+.stage.read1  { --u: 4.7px;  --cx: 105;   --cz: 0;    --ry: 6deg;   --a1: 28deg;  --a2: -56deg;  --lift: 34; --rx: -5deg; }
+.stage.read2  { --u: 4.7px;  --cx: 302.7; --cz: -49.3;--ry: -28deg; --a1: 28deg;  --a2: -56deg;  --lift: 34; --rx: -5deg; }
+.stage.read3  { --u: 4.7px;  --cx: 488.1; --cz: -49.3;--ry: 26deg;  --a1: 28deg;  --a2: -56deg;  --lift: 34; --rx: -5deg; }
+
+.rig {
+  position: absolute; left: 50%; top: calc(50% + var(--lift) * var(--u)); width: 0; height: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) translate3d(calc(var(--cx) * -1 * var(--u)), 0, calc(var(--cz) * -1 * var(--u)));
+}
+.p { position: absolute; left: 0; bottom: 0; width: calc(210 * var(--u)); height: calc(107 * var(--u)); transform-style: preserve-3d; }
+.h { position: absolute; left: 100%; bottom: 0; width: 100%; height: 100%; transform-origin: 0 50%; transform-style: preserve-3d; }
+.h1 { transform: rotateY(var(--a1)); }
+.h2 { transform: rotateY(var(--a2)); }
+.face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.face.front { transform: translateZ(0.45px); }
+.face.back  { transform: rotateY(180deg) translateZ(0.45px); }
+.face.core  { transform: none; }
+.face svg.art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+.face.core svg.art { filter: brightness(.82) saturate(.6); }
+.shadow {
+  position: absolute; left: -3%; width: 106%; bottom: 0; height: calc(30 * var(--u));
+  transform-origin: 50% 100%; transform: rotateX(90deg);
+  background: radial-gradient(70% 100% at 50% 100%, rgba(52,38,24,.2), rgba(52,38,24,.05) 45%, transparent 70%);
+  pointer-events: none;
+}
+.shadow.fwd { transform: rotateX(-90deg); height: calc(14 * var(--u)); background: radial-gradient(60% 100% at 50% 0%, rgba(52,38,24,.22), transparent 80%); transform-origin: 50% 100%; bottom: 0; }
+
+/* printed content (positions in mm) */
+.ct { position: absolute; color: var(--paper); font-family: var(--font); }
+.mm { --s: 1; }
+.lbl { font-size: calc(1.75 * var(--u)); letter-spacing: .2em; font-weight: 700; text-transform: uppercase; color: var(--gold-light); display: flex; align-items: center; gap: calc(1.4 * var(--u)); }
+.lbl i { display: inline-block; width: calc(7 * var(--u)); height: calc(.35 * var(--u)); background: var(--gold-foil); }
+.cn { font-family: var(--font-cn); }
+.hd-cn { font-size: calc(7.4 * var(--u)); font-weight: 700; letter-spacing: .14em; line-height: 1; }
+.hd { font-size: calc(6.2 * var(--u)); font-weight: 900; line-height: .98; text-transform: uppercase; margin-top: calc(2.4 * var(--u)); letter-spacing: .005em; }
+.hd span { color: var(--gold-light); }
+.sub { font-size: calc(1.85 * var(--u)); letter-spacing: .16em; text-transform: uppercase; font-weight: 500; margin-top: calc(2.2 * var(--u)); color: var(--blue-light); }
+.letter { font-size: calc(2.42 * var(--u)); line-height: 1.42; font-weight: 400; color: var(--paper); }
+.letter p { margin: 0 0 calc(1.1 * var(--u)); }
+.letter .sig { color: var(--gold-light); font-weight: 500; }
+.letter .sig b { color: var(--paper); font-weight: 700; display: block; }
+.quote { font-size: calc(4.3 * var(--u)); line-height: 1.22; font-weight: 500; }
+.quote::before { content: "\201C"; display: block; font-weight: 900; font-size: calc(9 * var(--u)); line-height: .6; height: calc(4.2 * var(--u)); color: var(--gold-light); }
+.attr { margin-top: calc(2.4 * var(--u)); font-size: calc(1.95 * var(--u)); line-height: 1.4; color: var(--blue-light); }
+.attr b { color: var(--gold-light); font-weight: 700; letter-spacing: .04em; }
+.tile { background: var(--paper); border-radius: calc(1.4 * var(--u)); padding: calc(1.6 * var(--u)); color: var(--ntu-blue); text-align: center; }
+.tile svg { display: block; width: 100%; height: auto; }
+.tile .s { font-size: calc(1.55 * var(--u)); letter-spacing: .14em; font-weight: 700; text-transform: uppercase; margin-top: calc(1 * var(--u)); color: var(--ntu-red); }
+.tile .u { font-size: calc(1.45 * var(--u)); color: var(--ntu-blue); margin-top: calc(.4 * var(--u)); }
+.big { font-size: calc(3.9 * var(--u)); font-weight: 900; text-transform: uppercase; line-height: 1.02; }
+.small { font-size: calc(2.15 * var(--u)); line-height: 1.42; color: var(--paper); margin-top: calc(1.4 * var(--u)); }
+.pct { font-size: calc(11 * var(--u)); font-weight: 900; line-height: .9; letter-spacing: -.01em; }
+.tiny { font-size: calc(1.85 * var(--u)); line-height: 1.45; color: var(--blue-light); }
+.fund { font-size: calc(1.85 * var(--u)); color: var(--gold-light); letter-spacing: .02em; }
+.fund b { color: var(--paper); font-weight: 500; }
+.plaque { position: absolute; background: var(--paper); border-radius: calc(1 * var(--u)); display: grid; place-items: center; }
+.plaque img { display: block; width: 100%; height: auto; }
+.photo { position: absolute; }
+.photo svg { width: 100%; height: 100%; display: block; }
+
+.gifts { display: flex; gap: calc(4 * var(--u)); margin-top: calc(2.6 * var(--u)); align-items: flex-end; }
+.gifts figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: calc(1 * var(--u)); }
+.gifts svg { width: calc(9 * var(--u)); height: auto; display: block; overflow: visible; }
+.gifts figcaption { font-size: calc(1.5 * var(--u)); letter-spacing: .12em; text-transform: uppercase; color: var(--gold-light); font-weight: 700; }
+/* back cover (paper side panel) */
+.addr { position: absolute; background: var(--paper); border-radius: calc(1.2 * var(--u)); color: var(--ntu-blue); padding: calc(3 * var(--u)) calc(3.6 * var(--u)); }
+.addr .t { font-size: calc(1.5 * var(--u)); letter-spacing: .18em; text-transform: uppercase; color: var(--grey-1); font-weight: 700; }
+.addr .n { font-size: calc(2.5 * var(--u)); line-height: 1.38; margin-top: calc(1.4 * var(--u)); }
+.addr .n span { display: block; height: calc(.25 * var(--u)); background: var(--grey-3); margin: calc(1.2 * var(--u)) 0; }
+.stamp { position: absolute; border: calc(.3 * var(--u)) solid var(--paper); color: var(--paper); font-size: calc(1.45 * var(--u)); line-height: 1.3; text-align: center; letter-spacing: .1em; font-weight: 700; padding: calc(1.4 * var(--u)); text-transform: uppercase; }
+
+.stage.read1 .shadow, .stage.read2 .shadow, .stage.read3 .shadow { opacity: 0; }
+.shadow { transition: opacity .6s; }
+.panel-hit { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; cursor: zoom-in; }
+.stage.read1 .panel-hit, .stage.read2 .panel-hit, .stage.read3 .panel-hit { cursor: zoom-out; }
+.stage.closed .panel-hit { cursor: pointer; }
+.readbar { display: none; }
+.stage.open ~ .controls .readbar, .stage.read1 ~ .controls .readbar, .stage.read2 ~ .controls .readbar, .stage.read3 ~ .controls .readbar { display: flex; gap: 8px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" style="stop-color:var(--gold-dark)"/><stop offset=".28" style="stop-color:var(--gold-light)"/>
+      <stop offset=".5" style="stop-color:var(--gold)"/><stop offset=".7" style="stop-color:var(--gold-light)"/>
+      <stop offset="1" style="stop-color:var(--gold-dark)"/>
+      <animateTransform attributeName="gradientTransform" type="translate" values="-.25 0; .25 0; -.25 0" dur="7s" repeatCount="indefinite"/>
+    </linearGradient>
+    <linearGradient id="foilH" x1="0" y1="0" x2="1" y2="0" spreadMethod="reflect">
+      <stop offset="0" style="stop-color:var(--gold-dark)"/><stop offset=".5" style="stop-color:var(--gold-light)"/><stop offset="1" style="stop-color:var(--gold)"/>
+    </linearGradient>
+    <radialGradient id="sunG" cx=".4" cy=".35" r=".75">
+      <stop offset="0" style="stop-color:var(--gold-light)"/><stop offset=".6" style="stop-color:var(--gold)"/><stop offset="1" style="stop-color:var(--gold-dark)"/>
+    </radialGradient>
+  </defs>
+</svg>
+
+<div class="stage closed" id="stage">
+  <div class="floor"></div>
+  <div class="rig" id="rig"></div>
+</div>
+
+<div class="hint" id="hint">Click the card to open</div>
+
+<div class="caption">
+  <div class="k">Concept 2 · Three Goats <span class="cn">三羊开泰</span></div>
+  <h1>2A · Herd on the Hill</h1>
+  <p>Die-cut hill-line card with three gold-foil goats on the ridge. Pull it open as a 3-panel accordion and the hills join into one panorama: <b>you, the student, the future</b>, walking left to right.</p>
+  <p style="margin-top:6px">Closed 210 × 99 mm (fits DL envelope) · Open 630 × 99 mm · 350gsm uncoated, gold foil</p>
+</div>
+
+<div class="controls">
+  <div class="readbar"><button data-s="read1">Donor</button><button data-s="read2">Student</button><button data-s="read3">Future</button></div>
+  <button id="toggle">Open card</button>
+</div>
+
+<script>
+/* Goat art helpers: return inline SVG markup strings. Colours are CSS var expressions. */
+function goatSide(o) {
+  // side view, facing right. viewBox 0 0 220 172, hooves rest on y=164
+  o = Object.assign({ body: 'var(--paper)', shade: 'var(--grey-3)', line: 'var(--ntu-blue)', horn: 'var(--gold)', hoof: 'var(--ntu-blue)', ear: 'var(--grey-3)', eye: 'var(--ntu-blue)', scarf: 'var(--ntu-red)', leg: 0 }, o);
+  const L = o.leg; // walking phase -1..1
+  const leg = (x, top, dx, fill) => `<path fill="${fill}" d="M${x} ${top} L${x + 13} ${top} L${x + 11.5 + dx} 156 L${x + 1.5 + dx} 156 Z"/><path fill="${o.hoof}" d="M${x + dx} 154 L${x + 13 + dx} 154 L${x + 13.5 + dx} 162 Q${x + 13.5 + dx} 164 ${x + 11.5 + dx} 164 L${x + 1.5 + dx} 164 Q${x - 0.5 + dx} 164 ${x - 0.5 + dx} 162 Z"/>`;
+  return `<svg viewBox="0 0 220 172" class="goat-side" overflow="visible">
+  ${leg(62, 104, -7 * L, o.shade)}${leg(140, 104, 7 * L, o.shade)}
+  <path fill="${o.body}" d="M52 74 C42 68 36 58 40 47 C46 53 54 61 62 67 Z"/>
+  ${leg(80, 108, 7 * L, o.body)}${leg(154, 104, -7 * L, o.body)}
+  <path fill="${o.body}" d="M48 90 C48 72 62 64 82 64 L136 64 C152 64 160 72 164 86 L166 100 C166 116 156 124 140 124 L126 124 L121 131 L115 124 L101 124 L96 131 L91 124 L72 124 C56 124 48 108 48 90 Z"/>
+  <path fill="${o.body}" d="M138 72 C142 58 148 46 156 38 L176 46 C172 60 168 78 166 98 C154 94 144 86 138 72 Z"/>
+  <path fill="none" stroke="${o.line}" stroke-opacity=".28" stroke-width="2.2" stroke-linecap="round" d="M68 82 C74 77 82 77 88 82 M96 76 C102 71 110 71 116 76 M80 100 C86 95 94 95 100 100 M110 94 C116 89 124 89 130 94"/>
+  <path fill="${o.scarf}" d="M146 80 C154 87 164 89 172 86 L171 96 C162 98 152 95 143 89 Z"/>
+  <path fill="${o.scarf}" d="M152 90 L145 108 L154 105 L159 93 Z"/>
+  <g transform="translate(168 48) scale(1.22) translate(-168 -48)">
+    <path fill="${o.horn}" d="M162 26 C158 10 144 2 130 5 C123 7 121 13 125 16 C136 11 148 14 154 30 Z"/>
+    <path fill="none" stroke="${o.line}" stroke-opacity=".35" stroke-width="2" stroke-linecap="round" d="M136 8 L138 14 M144 8 L145 15 M150 13 L150 19"/>
+    <path fill="${o.body}" d="M154 34 C156 22 166 16 176 20 C183 23 188 31 193 40 L201 52 C205 59 201 67 193 67 L183 67 C172 67 164 61 160 51 Z"/>
+    <path fill="${o.shade}" d="M181 66 C186 74 188 82 185 92 C179 85 175 76 173 66 Z"/>
+    <path fill="${o.ear}" d="M161 37 C150 33 138 37 131 47 C143 51 155 47 165 42 Z"/>
+    <ellipse fill="${o.eye}" cx="178" cy="35" rx="4" ry="4.6"/>
+    <circle fill="${o.body}" cx="179.4" cy="33.4" r="1.4"/>
+    <path fill="none" stroke="${o.line}" stroke-width="2" stroke-linecap="round" d="M195 54 l3 -1.4 M189 61 C192 63 196 62 198 60"/>
+    <ellipse fill="${o.cheek || o.scarf}" fill-opacity=".35" cx="184" cy="50" rx="4.5" ry="3"/>
+  </g>
+</svg>`;
+}
+
+function goatFront(o) {
+  // front view head (+ optional hooves). viewBox 0 0 200 200, chin ~148, beard to 180
+  o = Object.assign({ face: 'var(--paper)', shade: 'var(--grey-3)', horn: 'var(--gold)', hornLine: 'var(--gold-dark)', inner: 'var(--red-pink)', line: 'var(--ntu-blue)', cheek: 'var(--red-pink)', mood: 'open' }, o);
+  const eyes = o.mood === 'happy'
+    ? `<path fill="none" stroke="${o.line}" stroke-width="3.6" stroke-linecap="round" d="M76 94 C80 87 88 87 92 94 M108 94 C112 87 120 87 124 94"/>`
+    : `<ellipse fill="${o.line}" cx="84" cy="94" rx="6.2" ry="7.4"/>
+       <ellipse fill="${o.line}" cx="116" cy="94" rx="6.2" ry="7.4"/>
+       <circle fill="var(--paper)" cx="86.4" cy="91" r="2.2"/><circle fill="var(--paper)" cx="118.4" cy="91" r="2.2"/>
+       <path fill="none" stroke="${o.line}" stroke-width="2.4" stroke-linecap="round" d="M75 86 C78 82 82 81 86 82 M125 86 C122 82 118 81 114 82"/>`;
+  return `<svg viewBox="0 0 200 200" class="goat-front" overflow="visible">
+  <path fill="${o.horn}" d="M86 58 C80 36 68 20 50 14 C42 12 36 16 38 24 C40 28 46 26 52 28 C64 34 72 46 76 64 Z"/>
+  <path fill="${o.horn}" d="M114 58 C120 36 132 20 150 14 C158 12 164 16 162 24 C160 28 154 26 148 28 C136 34 128 46 124 64 Z"/>
+  <path fill="none" stroke="${o.hornLine}" stroke-width="2.4" stroke-linecap="round" d="M58 21 L62 29 M67 28 L70 36 M73 38 L76 46 M142 21 L138 29 M133 28 L130 36 M127 38 L124 46"/>
+  <path fill="${o.face}" d="M72 80 C56 70 34 70 18 82 C30 94 54 96 74 92 Z"/>
+  <path fill="${o.face}" d="M128 80 C144 70 166 70 182 82 C170 94 146 96 126 92 Z"/>
+  <path fill="${o.inner}" d="M66 82 C54 77 40 77 30 82 C40 88 54 89 66 87 Z"/>
+  <path fill="${o.inner}" d="M134 82 C146 77 160 77 170 82 C160 88 146 89 134 87 Z"/>
+  <path fill="${o.shade}" d="M92 146 C94 160 98 170 102 180 C106 168 110 158 108 146 Z"/>
+  <path fill="${o.face}" d="M100 50 C122 50 134 64 133 84 C132 104 126 124 116 140 C110 148 90 148 84 140 C74 124 68 104 67 84 C66 64 78 50 100 50 Z"/>
+  <path fill="${o.shade}" d="M83 57 C87 48 94 45 100 51 C106 45 113 48 117 57 C111 59 105 63 100 66 C95 63 89 59 83 57 Z"/>
+  <path fill="${o.shade}" d="M100 112 C114 112 122 120 120 132 C118 142 110 148 100 148 C90 148 82 142 80 132 C78 120 86 112 100 112 Z"/>
+  ${eyes}
+  <ellipse fill="${o.cheek}" fill-opacity=".55" cx="75" cy="111" rx="7" ry="4.5"/>
+  <ellipse fill="${o.cheek}" fill-opacity=".55" cx="125" cy="111" rx="7" ry="4.5"/>
+  <path fill="none" stroke="${o.line}" stroke-width="2.8" stroke-linecap="round" d="M93 124 C96 121 98 122 99 126 M107 124 C104 121 102 122 101 126 M92 134 C96 139 104 139 108 134"/>
+  ${o.hooves ? `<g fill="${o.face}"><rect x="46" y="176" width="28" height="40" rx="10"/><rect x="126" y="176" width="28" height="40" rx="10"/></g>
+  <g fill="${o.hoofC || o.line}"><path d="M44 184 C44 172 50 166 60 166 C70 166 76 172 76 184 Z"/><path d="M124 184 C124 172 130 166 140 166 C150 166 156 172 156 184 Z"/></g>
+  <path stroke="${o.face}" stroke-width="2.4" stroke-linecap="round" d="M60 169 L60 182 M140 169 L140 182"/>` : ''}
+</svg>`;
+}
+
+/* ---- shared helpers ---- */
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+
+function qrSVG(seed, fg, bg) {
+  fg = fg || 'var(--ntu-blue)'; bg = bg || 'var(--paper)';
+  const N = 25, r = rng(seed || 7); let m = '';
+  const inFinder = (x, y) => (x < 8 && y < 8) || (x > N - 9 && y < 8) || (x < 8 && y > N - 9);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    if (inFinder(x, y)) continue;
+    if (x > 15 && x < 21 && y > 15 && y < 21) continue; // alignment pattern area
+    if (y === 6 || x === 6) { if ((x + y) % 2 === 0) m += `M${x} ${y}h1v1h-1z`; continue; }
+    if (r() > 0.52) m += `M${x} ${y}h1v1h-1z`;
+  }
+  const finder = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7" fill="${fg}"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" fill="${bg}"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" fill="${fg}"/>`;
+  return `<svg viewBox="-2 -2 ${N + 4} ${N + 4}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${N + 4}" height="${N + 4}" fill="${bg}"/>
+    <path d="${m}" fill="${fg}"/>${finder(0, 0)}${finder(N - 7, 0)}${finder(0, N - 7)}
+    <rect x="16" y="16" width="5" height="5" fill="${fg}"/><rect x="17" y="17" width="3" height="3" fill="${bg}"/><rect x="18" y="18" width="1" height="1" fill="${fg}"/></svg>`;
+}
+
+function photoSVG(o) {
+  // duotone silhouette portrait placeholder
+  o = Object.assign({ bg: 'var(--blue-mid)', fig: 'var(--ntu-blue)', rim: 'var(--ntu-red)', label: 'var(--paper)', shape: 'rect' }, o);
+  const id = 'ph' + Math.random().toString(36).slice(2, 7);
+  const clip = o.shape === 'circle' ? `<circle cx="50" cy="50" r="50"/>` : o.shape === 'arch' ? `<path d="M0 100 V45 A50 45 0 0 1 100 45 V100 Z"/>` : `<rect width="100" height="100" rx="4"/>`;
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><defs><clipPath id="${id}">${clip}</clipPath>
+    <pattern id="${id}d" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".55" fill="${o.fig}" fill-opacity=".35"/></pattern></defs>
+    <g clip-path="url(#${id})">
+      <rect width="100" height="100" fill="${o.bg}"/>
+      <rect width="100" height="100" fill="url(#${id}d)"/>
+      <circle cx="78" cy="22" r="26" fill="${o.rim}" fill-opacity=".55"/>
+      <path d="M14 104 C16 80 30 70 50 70 C70 70 84 80 86 104 Z" fill="${o.fig}"/>
+      <path d="M50 70 C42 70 36 78 36 78 L50 92 L64 78 C64 78 58 70 50 70 Z" fill="${o.rim}" fill-opacity=".8"/>
+      <ellipse cx="50" cy="46" rx="15" ry="18" fill="${o.fig}"/>
+      <path d="M35 44 C34 30 42 24 51 24 C61 24 67 31 66 44 C62 36 56 33 48 34 C42 35 38 39 35 44 Z" fill="${o.fig}"/>
+      <rect x="44" y="58" width="12" height="14" fill="${o.fig}"/>
+    </g>
+    <text x="50" y="${o.shape === 'circle' ? 92 : 95}" text-anchor="middle" font-family="PF Din Text, sans-serif" font-size="5.2" letter-spacing=".6" fill="${o.label}" fill-opacity=".85">STUDENT PHOTO</text></svg>`;
+}
+
+function initialState(def) {
+  const q = new URLSearchParams(location.search);
+  return (q.get('state') || location.hash.replace('#', '') || def);
+}
+
+
+/* ---------- panorama art (mm units: x 0..630, y -4..99, card bottom y=99) ---------- */
+const CP = [[0,40],[150,30],[212,37],[315,25],[402,36],[470,21],[560,33],[630,29]];
+function crest(x) {
+  for (let i = 0; i < CP.length - 1; i++) {
+    const [x0, y0] = CP[i], [x1, y1] = CP[i + 1];
+    if (x >= x0 && x <= x1) { const t = (x - x0) / (x1 - x0); return y0 + (y1 - y0) * (1 - Math.cos(Math.PI * t)) / 2; }
+  }
+  return CP[CP.length - 1][1];
+}
+const yb = x => crest(x) * 0.55 + 30;
+const r2 = x => crest(x) + (yb(x) - crest(x)) * 0.36 + 1.5 * Math.sin(x / 15);
+const r3 = x => crest(x) + (yb(x) - crest(x)) * 0.69 + 1.3 * Math.sin(x / 21 + 2);
+function line(f, step = 1.5) { let d = ''; for (let x = 0; x <= 630.01; x += step) d += (d ? ' L' : 'M') + x.toFixed(2) + ' ' + f(x).toFixed(2); return d; }
+function area(f) { return line(f) + ' L630 99 L0 99 Z'; }
+const f2 = n => n.toFixed(2);
+
+const GOATS = [ { x: 150, h: 17, leg: 1 }, { x: 315, h: 22, leg: -1 }, { x: 470, h: 27.5, leg: 1 } ];
+const foilGoat = leg => goatSide({ body: 'url(#foil)', shade: 'var(--gold)', line: 'var(--gold-dark)', horn: 'var(--gold-dark)', hoof: 'var(--gold-dark)', ear: 'var(--gold)', eye: 'var(--gold-dark)', scarf: 'var(--ntu-red)', cheek: 'var(--gold-dark)', leg });
+
+function goatAt(g) {
+  const s = g.h / 182, w = 220 * s, y = crest(g.x) + 0.7 - 174 * s;
+  return `<svg x="${f2(g.x - 118 * s)}" y="${f2(y)}" width="${f2(w)}" height="${f2(182 * s)}" viewBox="0 -10 220 182" overflow="visible">${foilGoat(g.leg).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</svg>`;
+}
+function blossom(x, y, r, c) {
+  let p = ''; for (let i = 0; i < 5; i++) { const a = i * 72 * Math.PI / 180 - Math.PI / 2; p += `<circle cx="${f2(x + Math.cos(a) * r)}" cy="${f2(y + Math.sin(a) * r)}" r="${f2(r * .72)}"/>`; }
+  return `<g fill="${c}">${p}</g><circle cx="${x}" cy="${y}" r="${f2(r * .45)}" fill="var(--ntu-red)"/>`;
+}
+function sparkle(x, y, r) { return `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r} Z" fill="url(#foil)"/>`; }
+
+let ART = null;
+function art() {
+  if (ART) return ART;
+  const r = rng(11);
+  let stars = '';
+  for (let i = 0; i < 40; i++) {
+    const x = 5 + r() * 620, y = yb(x) + 3 + r() * 9;
+    stars += `<circle cx="${f2(x)}" cy="${f2(y)}" r="${f2(.18 + r() * .3)}" fill="var(--gold-light)" fill-opacity="${f2(.35 + r() * .5)}"/>`;
+  }
+  stars += sparkle(206, 55, 1.6) + sparkle(420, 50, 1.3) + sparkle(612, 54, 1.5) + sparkle(250, 52, 1);
+  let blos = '';
+  [[40, 0.55], [92, 0.6], [196, .5], [262, .45], [368, .55], [430, .5], [528, .5], [600, .6]].forEach(([x, t], i) => {
+    const y = crest(x) + (yb(x) - crest(x)) * t;
+    blos += blossom(x, y, i % 2 ? 1.0 : 1.3, i % 3 ? 'var(--paper)' : 'var(--gold-light)');
+  });
+  const card = area(crest);
+  ART = `
+  <defs><clipPath id="CLIP"><path d="${card}"/></clipPath></defs>
+  <circle cx="560" cy="36" r="13.5" fill="url(#sunG)"/>
+  <circle cx="560" cy="36" r="10.6" fill="none" stroke="var(--gold-dark)" stroke-opacity=".35" stroke-width=".3"/>
+  <circle cx="560" cy="36" r="8.4" fill="none" stroke="var(--gold-light)" stroke-opacity=".6" stroke-width=".25"/>
+  <g clip-path="url(#CLIP)">
+    <rect x="0" y="0" width="630" height="99" style="fill:var(--ntu-red)"/>
+    <path d="${area(r2)}" style="fill:var(--red-2)"/>
+    <path d="${line(x => r2(x) - .35)}" fill="none" style="stroke:var(--red-pink)" stroke-width=".45" stroke-opacity=".7"/>
+    <path d="${area(r3)}" style="fill:var(--red-brick)"/>
+    <path d="${area(yb)}" style="fill:var(--ntu-blue)"/>
+    ${stars}
+    <path d="${line(yb)}" fill="none" stroke="url(#foilH)" stroke-width=".7"/>
+    <path d="${line(x => crest(x) + 1.3)}" fill="none" stroke="url(#foilH)" stroke-width=".3" stroke-opacity=".9"/>
+    ${blos}
+  </g>
+  ${GOATS.map(goatAt).join('')}`;
+  return ART;
+}
+/* mirror art for reverse sides (printed both sides) */
+const artBack = () => `<g transform="translate(630 0) scale(-1 1)">${art().replace('id="CLIP"', 'id="CLIPB"').replace('url(#CLIP)', 'url(#CLIPB)')}</g>`;
+
+function redPacket() {
+  return `<rect x="2" y="2" width="36" height="52" rx="2.5" fill="var(--ntu-red)"/>
+    <path d="M2 4.5 Q2 2 4.5 2 H35.5 Q38 2 38 4.5 V16 Q20 26 2 16 Z" fill="var(--red-2)"/>
+    <path d="M2 16 Q20 26 38 16" fill="none" stroke="url(#foilH)" stroke-width=".9"/>
+    <circle cx="20" cy="21" r="6" fill="url(#foil)"/>
+    <text x="20" y="23.6" text-anchor="middle" font-size="7.4" font-weight="700" fill="var(--ntu-red)" font-family="PingFang SC, Heiti SC, sans-serif">羊</text>
+    <rect x="9" y="36" width="22" height="1" fill="url(#foilH)"/><rect x="12" y="40" width="16" height=".8" fill="url(#foilH)" opacity=".7"/>`;
+}
+/* ---------- printed content ---------- */
+const U = (v) => `calc(${v} * var(--u))`;
+const pos = (l, t, w, h) => `left:${U(l)};top:${U(t + 8)};${w ? `width:${U(w)};` : ''}${h ? `height:${U(h)};` : ''}`;
+const LOGO = 'assets/ntu-logo.png';
+
+const FRONT = [
+  /* panel 1 · donor + cover */
+  `<div class="ct" style="${pos(10, 53, 68)}">
+     <div class="hd-cn cn foil-text">三羊开泰</div>
+     <div class="hd">Three goats,<br><span>one fresh start</span></div>
+     <div class="sub">Lunar New Year 2027 · Year of the Goat</div>
+   </div>
+   <div class="plaque" style="${pos(10, 83.5, 25, 11)};padding:${U(1.4)}"><img src="${LOGO}" alt="NTU Singapore"></div>
+   <div class="ct" style="${pos(86, 52, 114)}">
+     <div class="lbl"><i></i>01 · You, the donor</div>
+     <div class="letter" style="margin-top:${U(2)}">
+       <p>Dear Alumni,</p>
+       <p>As we welcome the Year of the Goat, a season of kindness, togetherness and fresh starts, we invite you to open a door for an NTU student. Qualifying donations to NTU are eligible for a 250% tax deduction. As a token of our thanks, you will receive an exclusive NTU Lunar New Year gift when you give a minimum of S$5.</p>
+       <p>Wishing you and your loved ones good health and prosperity in the new year.</p>
+       <div class="sig"><b>Esther Quek</b>Senior Assistant Director, Annual Giving, University Advancement Office</div>
+     </div>
+   </div>`,
+  /* panel 2 · student */
+  `<div class="photo" style="${pos(14, 52, 50, 47)}">${photoSVG({ shape: 'arch', bg: 'var(--blue-mid)', fig: 'var(--ntu-blue)', rim: 'var(--ntu-red)' })}</div>
+   <div class="ct" style="${pos(74, 52, 124)}">
+     <div class="lbl"><i></i>02 · The student</div>
+     <div class="quote" style="margin-top:${U(3)}">Your support gave me the peace of mind to focus on my studies and on my family. One day, I hope to do the same for another student.</div>
+     <div class="attr"><b>Student Name</b> · Year 2, School of X<br>Recipient of the SG60 Bursary</div>
+   </div>`,
+  /* panel 3 · future */
+  `<div class="ct" style="${pos(12, 49, 120)}"><div class="lbl"><i></i>03 · The future</div></div>
+   <div class="tile" style="${pos(12, 54, 30)};position:absolute">${qrSVG(42)}<div class="s">Scan to give</div><div class="u">ntu.edu.sg/giving</div></div>
+   <div class="ct" style="${pos(50, 55, 62)}">
+     <div class="big foil-text">Give by<br>28 Feb 2027</div>
+     <div class="small">and receive an exclusive NTU Year of the Goat gift. Minimum gift S$5.</div>
+     <div class="gifts">
+       <figure><svg viewBox="0 0 40 56">${redPacket()}</svg><figcaption>Red packet set</figcaption></figure>
+       <figure><svg viewBox="0 0 200 200" style="width:${U(12.5)}">${goatFront({ mood: 'happy' }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</svg><figcaption>Mini goat plush</figcaption></figure>
+     </div>
+   </div>
+   <div class="ct" style="${pos(122, 55, 78)}">
+     <div style="display:flex;align-items:flex-end;gap:${U(2)}"><div class="pct foil-text">250%</div><div class="big" style="font-size:${U(2.3)};padding-bottom:${U(.6)}">tax<br>deduction</div></div>
+     <div class="tiny" style="margin-top:${U(1.8)}">The Singapore Government extends a 250% tax deduction on qualifying donations made to NTU Singapore, an approved Institution of a Public Character (IPC), in support of education.</div>
+   </div>
+   <div class="ct fund" style="${pos(12, 93.6, 190)}">Interested in establishing a named fund? Contact <b>Jonathan Goh</b> at <b>jonathan.goh@ntu.edu.sg</b></div>`
+];
+const BACK = [
+  '', '',
+  /* reverse of panel 3 = back cover when closed */
+  `<div class="plaque" style="${pos(12, 56, 34, 15)};padding:${U(2)}"><img src="${LOGO}" alt="NTU Singapore"></div>
+   <div class="ct tiny" style="${pos(12, 74, 70)};color:var(--blue-light)">If undelivered, please return to:<br><span style="color:var(--paper)">University Advancement Office, Nanyang Technological University, 50 Nanyang Avenue, Singapore 639798</span></div>
+   <div class="addr" style="${pos(100, 57, 84, 26)}"><div class="t">To</div><div class="n">Alumni Name<span></span>Address line 1<span></span>Singapore 000000</div></div>
+   <div class="stamp" style="${pos(170, 45.5, 26, 9)};padding:${U(1)}">Postage paid<br>Singapore</div>
+   <div class="ct fund" style="${pos(12, 93.6, 190)}">Interested in establishing a named fund? Contact <b>Jonathan Goh</b> at <b>jonathan.goh@ntu.edu.sg</b></div>`
+];
+
+/* ---------- build the 3D accordion ---------- */
+function panel(i) {
+  const p = document.createElement('div'); p.className = 'p p' + (i + 1);
+  const vbF = `${i * 210} -8 210 107`, vbB = `${630 - (i + 1) * 210} -8 210 107`;
+  p.innerHTML = `
+    <div class="shadow"></div><div class="shadow fwd"></div>
+    <div class="face core"><svg class="art" viewBox="${vbF}" preserveAspectRatio="none">${art().replace(/id="CLIP"/, 'id="CLIPc' + i + '"').replace(/url\(#CLIP\)/, 'url(#CLIPc' + i + ')')}</svg></div>
+    <div class="face back"><svg class="art" viewBox="${vbB}" preserveAspectRatio="none">${artBack().replace(/CLIPB/g, 'CLIPb' + i)}</svg>${BACK[i]}</div>
+    <div class="face front"><svg class="art" viewBox="${vbF}" preserveAspectRatio="none">${art().replace(/id="CLIP"/, 'id="CLIPf' + i + '"').replace(/url\(#CLIP\)/, 'url(#CLIPf' + i + ')')}</svg>${FRONT[i]}<div class="panel-hit" data-i="${i + 1}"></div></div>`;
+  return p;
+}
+const rig = document.getElementById('rig');
+const p1 = panel(0), p2 = panel(1), p3 = panel(2);
+const h1 = document.createElement('div'); h1.className = 'h h1';
+const h2 = document.createElement('div'); h2.className = 'h h2';
+p1.appendChild(h1); h1.appendChild(p2); p2.appendChild(h2); h2.appendChild(p3);
+rig.appendChild(p1);
+
+/* ---------- state ---------- */
+const stage = document.getElementById('stage'), btn = document.getElementById('toggle'), hint = document.getElementById('hint');
+const STATES = ['closed', 'open', 'read1', 'read2', 'read3'];
+function set(s) {
+  if (!STATES.includes(s)) s = 'closed';
+  STATES.forEach(c => stage.classList.toggle(c, c === s));
+  btn.textContent = s === 'closed' ? 'Open card' : 'Close card';
+  document.querySelectorAll('.readbar button').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+  hint.textContent = s === 'closed' ? 'Click the card to open' : s === 'open' ? 'Click a panel to read it' : 'Click again to step back';
+  history.replaceState(null, '', '#' + s);
+}
+btn.onclick = () => set(stage.classList.contains('closed') ? 'open' : 'closed');
+document.querySelectorAll('.readbar button').forEach(b => b.onclick = () => set(stage.classList.contains(b.dataset.s) ? 'open' : b.dataset.s));
+rig.addEventListener('click', e => {
+  const hit = e.target.closest('.panel-hit');
+  if (stage.classList.contains('closed')) return set('open');
+  if (!hit) return;
+  const r = 'read' + hit.dataset.i;
+  set(stage.classList.contains(r) ? 'open' : r);
+});
+/* jump straight to the requested state without animating */
+(function () {
+  const s = initialState('closed');
+  stage.style.transition = 'none'; set(s); stage.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => stage.style.transition = ''));
+})();
+</script>
+<script src="assets/nav.js"></script>
+</body>
+</html>

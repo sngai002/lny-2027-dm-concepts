@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept 1 · Top Fold 譱</title>
+<link rel="stylesheet" href="assets/brand.css">
+<link rel="stylesheet" href="vendor/dialkit/styles.css">
+<style>
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { background: var(--stage-bg, var(--stage)); }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  #gl:active { cursor: grabbing; }
+  .caption { position: fixed; left: 36px; bottom: 30px; max-width: 320px; color: var(--ntu-blue); pointer-events: none; }
+  .caption .k { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; font-weight: 700; color: var(--ntu-red); }
+  .caption h1 { margin: 6px 0 8px; font-size: 24px; font-weight: 900; text-transform: uppercase; line-height: 1; }
+  .caption p { margin: 0 0 6px; font-size: 12.5px; line-height: 1.45; }
+  .states { position: fixed; left: var(--cx, 50%); transform: translateX(-50%); bottom: 28px; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.8); box-shadow: 0 6px 20px -10px rgba(24,28,98,.4); }
+  .states button { all: unset; cursor: pointer; padding: 10px 16px; border-radius: 999px; font: 700 11.5px/1 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--ntu-blue); white-space: nowrap; }
+  .states button[aria-pressed="true"] { background: var(--ntu-blue); color: #fff; }
+  .states button:focus-visible { outline: 2px solid var(--ntu-red); outline-offset: 2px; }
+  .err { position: fixed; inset: 0; display: grid; place-items: center; color: var(--ntu-blue); font: 500 14px/1.5 var(--font); padding: 24px; text-align: center; }
+  body.nodial .caption, body.embed .states { display: none; }
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="3D card: drag to turn, scroll to zoom"></canvas>
+<div class="caption">
+  <div class="k">Concept 1 · Top Fold 譱</div>
+  <h1>譱 die-cut card</h1>
+  <p>One sheet, die-cut to the character, printed flat in dark red ink. One fold across the two horn tips: the blue panel folds behind to become the back. Drag to turn the card, scroll to zoom, move the light in DialKit.</p>
+</div>
+<div class="states" id="states">
+  <button data-s="open">Open flat</button>
+  <button data-s="half">Half open</button>
+  <button data-s="closed">Closed</button>
+  <button data-s="back">Back</button>
+</div>
+
+<script src="vendor/three/three.min.js"></script>
+<script src="vendor/three/OrbitControls.js"></script>
+<script src="vendor/three/RoomEnvironment.js"></script>
+<script src="vendor/dialkit/browser.global.js"></script>
+<script src="assets/ntu-brandmark-figma.js"></script>
+<script src="assets/nav.js"></script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+const nodial = q.has('nodial');
+if (nodial) document.body.classList.add('nodial');
+if (window.self !== window.top) document.body.classList.add('embed');
+
+/* ================= GEOMETRY (Figma file hCQddGCW3DTuDF7JY1OOFd, frame 43:126) ================= */
+// Red die-cut panel, vector 41:107, frame position (358, 643.984). The navy panel 43:117 is this same path flipped vertically.
+const SIL = 'M475 70.0168C479 93.5168 477.876 105.653 461.982 122.392C483.974 148.324 469.761 189.201 435.522 195.32C446.043 208.857 447.282 227.766 438.284 242.456C471.287 244.463 518.52 250.756 524.456 291.391C526.865 307.875 520.433 321.88 509.91 331.164C535.199 334.927 560.441 348.041 564.471 376.453C567.908 400.687 550.341 426.393 523.273 427.859C528.084 440.785 526.709 455.224 520.02 467.273C530.248 482.246 528.384 502.744 515.796 515.878C513.756 531.712 512.619 547.877 512.293 563.837C511.307 587.989 490.895 606.631 467.238 608.142C457.594 608.758 443.275 606.408 431.922 597.728C400.852 597.245 366.236 596.623 336.225 605.705C327.824 609.246 318.056 609.911 309.229 607.573C301.763 605.786 297.645 603.934 292 597.978C283.185 604.823 264.06 607.614 255.378 608.166C245.824 608.774 231.555 606.467 220.215 597.846C189.943 597.378 151.246 594.751 122.828 606.675C112.988 610.453 102.546 612.318 92.179 609.585C81.3829 607.011 71.2678 600.102 65.3226 588.691C58.7447 576.065 59.6731 560.797 61.5628 547.045C61.6854 533.451 60.8142 515.369 59.7161 503.546C51.7324 493.571 49.603 479.774 54.8274 468.002C52.0785 458.779 51.8072 448.687 52.7015 439.161C35.4014 442.187 17.1079 436.164 7.52275 420.808C3.17618 413.845 0.982955 405.793 0.2122 397.673C-2.51118 365.101 21.1306 309.941 62.4134 337.626C64.3227 337.423 66.2439 337.222 68.1761 337.025C52.5837 317.738 55.1615 288.97 63.5784 267.309C72.9108 243.028 102.393 231.351 123.867 247.755C130.555 247.09 137.697 246.463 145.146 245.877C139.69 232.805 139.194 217.37 143.335 203.878C108.224 193.857 106.699 148.213 118.989 120.358C107.107 104.734 104.491 83.3038 110 64.5168C121.01 21.5206 159.533 0.682045 199.5 0.0164964C235.692 -0.586187 273.067 15.3314 292.269 46.7172C309.022 16.0422 342.497 0.310518 376.5 0.015625C419.17 -0.354432 462.671 23.3754 475 70.0168Z';
+// Dark red character, vector 41:108, frame position (389.925, 670.75) → offset inside the red panel:
+const CHAR = 'M317.521 67.3141C318.555 80.6923 324.24 92.0652 330.51 101.433C344.691 101.876 358.477 103.085 371.866 103.897C423.808 108.472 411.342 139.653 393.89 137.158C359.4 133.415 323.755 131.336 286.357 131.336V174.279C304.225 174.694 320.34 175.526 342.779 176.774C395.136 179.269 383.086 206.955 365.218 205.292C335.299 202.796 310.874 201.549 285.942 201.549C285.942 211.114 285.942 234.679 285.526 244.244C326.249 244.244 385.14 245.908 421.292 248.819C476.973 253.809 463.261 286.486 444.977 284.406C404.255 280.248 334.144 277.752 284.279 277.752C283.992 283.355 283.705 290.652 283.401 298.383L283.4 298.403C282.926 310.449 282.41 323.561 281.788 332.978C301.247 332.683 320.718 332.131 340.179 332.237V309.277C332.946 305.621 329.846 301.235 341.213 297.944L357.336 294.654C375.248 289.536 378.348 297.944 378.348 310.008V332.636C419.942 333.318 457.609 334.632 467.67 335.439C513.828 338.872 503.494 370.801 487.304 369.085C474.526 367.684 428.4 364.649 378.348 362.953V378.537V396.733C397.983 396.733 412.272 397.42 433.629 398.793C473.931 401.54 464.286 432.096 449.819 430.723C393.237 424.55 341.484 423.815 285.72 436.859C277.274 438.841 269.753 440.605 269.097 425.573C268.408 416.99 269.786 408.063 272.197 401.883C274.953 393.643 280.809 395.36 281.153 398.793C282.187 403.257 285.631 403.6 289.076 403.257C308.742 401.016 320.404 398.783 340.179 397.763V379.567V362.02C328.489 361.819 308 362.02 260.912 362.75C247.342 363.194 233.768 363.573 220.201 364.134C202.416 364.87 184.598 366.389 166.799 366.537V396.733C186.434 396.733 200.724 397.42 222.08 398.793C262.383 401.54 252.738 432.096 238.27 430.723C182.551 424.644 124.07 423.979 69.1717 436.859C60.7254 438.841 53.2039 440.605 52.5482 425.573C51.8593 416.99 53.2371 408.063 55.6484 401.883C58.4041 393.643 64.2599 395.36 64.6044 398.793C66.4453 406.744 79.6901 402.433 85.2106 401.787L85.227 401.785L85.2399 401.784C101.553 399.875 112.495 398.595 128.631 397.763V367.567C84.1949 368.94 43.2371 373.06 21.1915 379.583L20.8972 379.654C11.02 382.032 1.8846 384.231 0.179211 368.254C-0.509718 360.014 0.868138 348.684 2.93492 342.504C6.72401 334.265 12.9244 335.981 13.6133 339.071C14.6467 343.878 18.7802 344.221 23.2582 343.878C55.6378 340.101 92.462 337.354 128.631 335.981V308.322C121.397 304.888 118.297 300.769 129.664 297.679L145.787 294.589C163.699 289.782 166.799 297.679 166.799 309.008V334.951C179.922 334.82 193.049 334.332 206.168 333.994C216.045 333.74 221.005 333.612 233.658 333.481L234.817 278.168C179.135 279.416 109.271 283.991 82.6767 291.892L82.4966 291.936C70.5105 294.832 58.9829 297.617 57.3291 278.168C56.0825 268.187 58.5757 259.632 61.4844 252.146C65.2242 242.165 73.1194 244.66 73.9505 248.819C75.1971 254.225 79.768 254.641 86.001 253.809C126.308 249.235 190.77 246.324 235.233 245.076V202.796C210.539 204.294 186.063 207.662 161.734 212.078L161.71 212.082C150.242 214.169 141.898 210.8 140.828 198.222C140.413 188.658 142.076 186.337 144.984 178.437C148.724 168.456 156.203 170.536 156.619 174.694C157.865 179.685 162.852 179.685 168.254 179.685C194.848 177.19 214.456 175.526 235.233 174.694V132.583C194.095 134.247 159.527 137.99 135.426 144.228L135.022 144.348C123.959 147.631 113.799 150.647 112.156 131.336C111.325 120.523 112.987 115.126 115.896 107.64C119.636 97.2432 126.7 99.7384 127.531 103.481C128.362 109.304 132.933 110.135 138.751 109.304C154.958 107.092 171.492 105.207 187.774 103.938C194.465 95.2427 202.394 83.0634 203.481 70.8841C206.241 53.0341 193.821 35.1841 171.741 32.8041C156.561 30.4241 141.381 36.3741 135.861 50.6541C131.721 60.1741 134.621 71.3141 145.661 71.3141C155.321 72.5041 167.741 61.7941 162.221 54.6541C159.461 51.0841 162.221 47.5141 166.361 48.7041C176.021 51.0841 181.541 62.9841 173.261 74.8841C163.601 89.1641 148.5 92 130.341 86.3541C112.401 80.4041 102.741 64.9341 108.261 47.0841C113.781 24.4741 135.861 9.0041 164.841 5.4341C191.061 1.8641 214.521 10.1941 229.701 31.6141C245.301 53.3447 248.379 79.5743 239.843 100.914C253.932 100.523 268.021 100.154 282.11 100.154L282.963 100.177C274.083 79.5114 277.15 52.7954 291.301 30.4241C305.101 7.8141 331.321 -2.8959 357.541 0.674097C387.901 4.2441 408.601 19.7141 414.121 41.1341C419.641 60.1741 409.981 75.6441 393.421 82.7841C375.481 89.9241 358.984 83.4275 351.741 74.5041C342.081 62.6041 347.601 50.7041 355.881 47.1341C361.401 44.7541 364.161 48.3241 361.401 53.0841C355.881 61.4141 360.301 66.1241 371.341 64.9341C382.381 63.7441 389.281 56.6041 385.141 47.0841C379.621 32.8041 365.821 25.6641 350.641 28.0441C328.561 30.4241 316.141 48.2741 317.521 67.3141ZM276.657 522.758C277.002 503.278 275.279 471.048 272.867 459.36C267.009 456.88 262.874 451.922 273.901 450.505L294.92 447.318C305.258 445.901 309.048 450.505 310.771 456.526C341.784 451.922 380.721 449.797 420.004 450.505C424.828 443.776 429.652 439.172 437.233 442.005C446.881 445.193 463.421 452.984 466.523 460.068C467.969 464.156 465.906 466.002 463.319 468.316C460.975 470.413 458.202 472.894 457.219 477.777C454.807 491.59 453.084 517.091 452.395 535.862C451.706 553.217 423.794 553.571 419.315 539.404C382.986 537.835 328.099 532.8 294.576 550.029C291.215 551.324 286.847 553.048 283.204 551.8C271.823 549.607 275.027 531.139 276.657 522.758ZM418.626 481.673C384.167 480.965 340.405 482.735 313.183 488.756C313.183 496.903 313.183 505.403 312.494 513.195C340.75 509.653 378.309 506.82 417.936 507.528C417.936 498.673 418.281 489.465 418.626 481.673ZM61.6091 523.022C61.952 503.718 60.2377 471.778 57.8377 460.196C52.009 457.739 47.8947 452.825 58.8662 451.421L79.7807 448.262C90.0665 446.858 93.838 451.421 95.5523 457.388C126.41 452.825 165.153 450.719 204.239 451.421C209.039 444.752 213.839 440.189 221.382 442.997C230.982 446.156 247.439 453.878 250.525 460.898C251.964 464.949 249.911 466.778 247.338 469.071C245.006 471.149 242.246 473.608 241.268 478.447C238.868 492.135 237.154 517.406 236.468 536.009C235.782 553.207 208.01 553.558 203.553 539.519C162.753 537.764 106.181 540.572 80.8093 549.346C77.2929 551.146 72.1391 553.174 68.1235 551.803C56.8151 549.633 59.9827 531.347 61.6091 523.022ZM97.9523 489.328C125.038 483.361 168.581 481.606 202.868 482.308C202.525 490.03 202.182 499.155 202.182 507.93C162.753 507.228 125.381 510.036 97.2666 513.546C97.9523 505.824 97.9523 497.4 97.9523 489.328Z';
+const CHAR_OFF = [389.9248 - 358, 670.75 - 643.984];
+const W = 564.899, H = 610.885;                   // panel size in Figma px
+// NTU brandmark 43:766 on the navy panel: frame box 598,80 → 702,117, rotated 180°. Navy panel top is at frame y = 33.0.
+const LOGO = { x: 598 - 358, y: 80 - 33.0, w: 104, h: 37 };
+const S = 0.25;                                   // mm per Figma px (panel ≈ 141 × 153 mm)
+
+/* ================= RENDERER ================= */
+if (!window.THREE || !THREE.WebGLRenderer) { document.body.insertAdjacentHTML('beforeend', '<div class="err">three.js did not load.</div>'); return; }
+THREE.ColorManagement.legacyMode = false;
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true }); }
+catch (e) { document.body.insertAdjacentHTML('beforeend', '<div class="err">This page needs WebGL.</div>'); return; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.NoToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(28, 1, 10, 5000);
+camera.position.set(-60, 40, 720);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.enablePan = false;
+controls.minDistance = 120; controls.maxDistance = 1600;
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -260, right: 260, top: 260, bottom: -260, near: 1, far: 2000 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.6; sun.shadow.radius = 6;
+const hemi = new THREE.HemisphereLight(0xffffff, 0xe9e3da, .45);
+scene.add(sun, sun.target, hemi);
+
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShadowMaterial({ opacity: 0.16 }));
+wall.position.z = -70; wall.receiveShadow = true; scene.add(wall);
+
+/* ================= PAPER GRAIN (GPU, normals only) ================= */
+const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const fsScene = new THREE.Scene();
+const fsQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); fsScene.add(fsQuad);
+const rtGrainN = new THREE.WebGLRenderTarget(512, 512, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: false,
+  minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true });
+rtGrainN.texture.anisotropy = 4;
+function pass(mat, target) { fsQuad.material = mat; renderer.setRenderTarget(target); renderer.render(fsScene, fsCam); renderer.setRenderTarget(null); }
+// object-space normals of a fine fibre + mottle height field across the whole sheet
+const grainMat = new THREE.ShaderMaterial({
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+  uniforms: { grainMm: { value: .015 }, mmpp: { value: W * S / 512 } },
+  fragmentShader: `precision highp float; varying vec2 vUv;
+  uniform float grainMm, mmpp;
+  float hash(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
+  float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.-2.*f);
+    return mix(mix(hash(i), hash(i+vec2(1,0)), u.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), u.x), u.y)*2.-1.; }
+  float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 5; i++){ s += a*vnoise(p); p = mat2(1.6,1.2,-1.2,1.6)*p; a *= .5; } return s; }
+  float Hh(vec2 uv){ vec2 p = uv*512.; return grainMm*(.55*fbm(p/7.) + .3*vnoise(p/2.3) + .35*fbm(p/50.)); }
+  void main(){
+    float e = 1./512.;
+    float dx = (Hh(vUv + vec2(e, 0.)) - Hh(vUv - vec2(e, 0.)))/(2.*mmpp);
+    float dy = (Hh(vUv + vec2(0., e)) - Hh(vUv - vec2(0., e)))/(2.*mmpp);
+    gl_FragColor = vec4(normalize(vec3(-dx, -dy, 1.))*.5 + .5, 1.);
+  }`,
+});
+
+/* ================= FLAT PRINT: red paper + dark red character, straight from the vector path ================= */
+const PW = Math.min(4096, renderer.capabilities.maxTextureSize), PH = Math.round(PW * H / W);
+const printC = document.createElement('canvas'); printC.width = PW; printC.height = PH;
+const charPath = new Path2D(CHAR);
+function drawPrint(paper, ink) {
+  const x = printC.getContext('2d');
+  x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = paper; x.fillRect(0, 0, PW, PH);
+  x.setTransform(PW / W, 0, 0, PH / H, 0, 0); x.translate(CHAR_OFF[0], CHAR_OFF[1]);
+  x.fillStyle = ink; x.fill(charPath, 'evenodd');
+  printT.needsUpdate = true;
+}
+
+/* ================= SILHOUETTE: masks, outline polygon ================= */
+const MW = 2048, MH = Math.round(MW * H / W);
+const redMaskC = document.createElement('canvas'), navyMaskC = document.createElement('canvas'), navyMapC = document.createElement('canvas');
+[redMaskC, navyMaskC].forEach(c => { c.width = MW; c.height = MH; });
+navyMapC.width = 1024; navyMapC.height = Math.round(1024 * H / W);
+const tex = (c, srgb) => { const t = new THREE.CanvasTexture(c); t.anisotropy = 8; if (srgb) t.encoding = THREE.sRGBEncoding; return t; };
+const redMaskT = tex(redMaskC), navyMaskT = tex(navyMaskC), navyMapT = tex(navyMapC, true), printT = tex(printC, true);
+printT.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+const silPath = new Path2D(SIL);
+let logoImg = null;
+if (window.NTU_BRANDMARK_SVG) { const im = new Image(); im.onload = () => { logoImg = im; drawNavyMap(); }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(NTU_BRANDMARK_SVG); }
+
+function drawMasks(trim) {
+  // red panel: Figma orientation, horn tips at top; everything above the fold line is cut away
+  let x = redMaskC.getContext('2d');
+  x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#000'; x.fillRect(0, 0, MW, MH);
+  x.setTransform(MW / W, 0, 0, MH / H, 0, 0); x.fillStyle = '#fff'; x.fill(silPath);
+  x.fillStyle = '#000'; x.fillRect(-10, -10, W + 20, trim + 10);
+  // navy panel: the same outline flipped top-to-bottom, horn tips at the bottom
+  x = navyMaskC.getContext('2d');
+  x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#000'; x.fillRect(0, 0, MW, MH);
+  x.setTransform(MW / W, 0, 0, -MH / H, 0, MH); x.fillStyle = '#fff'; x.fill(silPath);
+  x.fillStyle = '#000'; x.fillRect(-10, -10, W + 20, trim + 10);
+  redMaskT.needsUpdate = navyMaskT.needsUpdate = true;
+}
+let NAVY = '#181C62';
+function drawNavyMap() {
+  const c = navyMapC, x = c.getContext('2d'), k = c.width / W;
+  x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = NAVY; x.fillRect(0, 0, c.width, c.height);
+  if (logoImg) {
+    x.setTransform(k, 0, 0, k, 0, 0);
+    x.translate(LOGO.x + LOGO.w / 2, LOGO.y + LOGO.h / 2); x.rotate(Math.PI);
+    x.drawImage(logoImg, -LOGO.w / 2, -LOGO.h / 2, LOGO.w, LOGO.h);
+  }
+  navyMapT.needsUpdate = true;
+}
+
+// outline polygon (Figma px, y down from the horn tips) sampled from the real path
+const OUTLINE = (() => {
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
+  p.setAttribute('d', SIL); svg.appendChild(p); svg.style.cssText = 'position:absolute;width:0;height:0'; document.body.appendChild(svg);
+  const L = p.getTotalLength(), n = 1600, pts = [];
+  for (let i = 0; i < n; i++) { const q2 = p.getPointAtLength(L * i / n); pts.push([q2.x, q2.y]); }
+  svg.remove(); return pts;
+})();
+function clipBelow(pts, yc) {   // keep y >= yc (Sutherland–Hodgman against one line)
+  const out = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length], ina = a[1] >= yc, inb = b[1] >= yc;
+    if (ina) out.push(a);
+    if (ina !== inb) { const t = (yc - a[1]) / (b[1] - a[1]); out.push([a[0] + t * (b[0] - a[0]), yc]); }
+  }
+  return out;
+}
+
+/* ================= CARD ================= */
+const root = new THREE.Group(); scene.add(root);           // turn-over
+const redG = new THREE.Group(), navyG = new THREE.Group(); // fold hinge axis = navyPivot (x axis, slightly behind the sheet)
+const navyPivot = new THREE.Group(); navyPivot.add(navyG);
+root.add(redG, navyPivot);
+const planeGeo = new THREE.PlaneGeometry(W * S, H * S);
+
+const mat = {
+  redFront: new THREE.MeshStandardMaterial({ map: printT, normalMap: rtGrainN.texture, normalMapType: THREE.ObjectSpaceNormalMap,
+    alphaMap: redMaskT, alphaTest: .5, roughness: .86, metalness: 0 }),
+  redBack: new THREE.MeshStandardMaterial({ color: '#FBF8F3', normalMap: rtGrainN.texture, normalMapType: THREE.ObjectSpaceNormalMap,
+    alphaMap: redMaskT, alphaTest: .5, roughness: .9, side: THREE.BackSide }),
+  navyFront: new THREE.MeshStandardMaterial({ map: navyMapT, normalMap: rtGrainN.texture, normalMapType: THREE.ObjectSpaceNormalMap,
+    alphaMap: navyMaskT, alphaTest: .5, roughness: .86 }),
+  navyBack: new THREE.MeshStandardMaterial({ color: '#FBF8F3', normalMap: rtGrainN.texture, normalMapType: THREE.ObjectSpaceNormalMap,
+    alphaMap: navyMaskT, alphaTest: .5, roughness: .9, side: THREE.BackSide }),
+  edge: new THREE.MeshStandardMaterial({ color: '#F4EFE6', roughness: .95, side: THREE.DoubleSide }),
+  hinge: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .86, side: THREE.DoubleSide }),
+  caster: new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }),
+};
+const grainTex = rtGrainN.texture; grainTex.wrapS = grainTex.wrapT = THREE.RepeatWrapping;
+const redFront = new THREE.Mesh(planeGeo, mat.redFront), redBack = new THREE.Mesh(planeGeo, mat.redBack);
+const navyFront = new THREE.Mesh(planeGeo, mat.navyFront), navyBack = new THREE.Mesh(planeGeo, mat.navyBack);
+[redFront, redBack, navyFront, navyBack].forEach(m => { m.receiveShadow = true; });
+redG.add(redFront, redBack); navyG.add(navyFront, navyBack);
+let redWall, navyWall, redCaster, navyCaster, hingeMesh, HINGE_X = [];
+
+function buildPanels(trim, t) {
+  [redWall, navyWall, redCaster, navyCaster].forEach(m => { if (m) { m.parent.remove(m); m.geometry.dispose(); } });
+  drawMasks(trim);
+  const poly = clipBelow(OUTLINE, trim);
+  // 3D positions: red hangs below the fold (y<0), navy rises above it; x centred
+  const toRed = ([x, y]) => [(x - W / 2) * S, -(y - trim) * S];
+  const toNavy = ([x, y]) => [(x - W / 2) * S, (y - trim) * S];
+  const onFold = (a, b) => Math.abs(a[1] - trim) < 1e-6 && Math.abs(b[1] - trim) < 1e-6;
+  HINGE_X = [];
+  for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; if (onFold(a, b)) HINGE_X.push([Math.min(a[0], b[0]), Math.max(a[0], b[0])].map(v => (v - W / 2) * S)); }
+  function wall(map, z0, z1) {
+    const pos = [], nrm = [];
+    const pts = poly.map(map);
+    let area = 0; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; area += a[0] * b[1] - b[0] * a[1]; }
+    const sg = area > 0 ? 1 : -1;
+    for (let i = 0; i < pts.length; i++) {
+      if (onFold(poly[i], poly[(i + 1) % poly.length])) continue;
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      let nx = (b[1] - a[1]) * sg, ny = -(b[0] - a[0]) * sg; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+      pos.push(a[0], a[1], z0, b[0], b[1], z0, b[0], b[1], z1, a[0], a[1], z0, b[0], b[1], z1, a[0], a[1], z1);
+      for (let k = 0; k < 6; k++) nrm.push(nx, ny, 0);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+    const m = new THREE.Mesh(g, mat.edge); m.castShadow = true; m.receiveShadow = true; return m;
+  }
+  function caster(map, z) {
+    const shape = new THREE.Shape(poly.map(map).map(([x, y]) => new THREE.Vector2(x, y)));
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(shape), mat.caster); m.position.z = z; m.castShadow = true; return m;
+  }
+  redWall = wall(toRed, 0, t); navyWall = wall(toNavy, 0, t);
+  redCaster = caster(toRed, t * .5); navyCaster = caster(toNavy, t * .5);
+  redG.add(redWall, redCaster); navyG.add(navyWall, navyCaster);
+  redFront.position.set(0, -(H / 2 - trim) * S, t); redBack.position.set(0, -(H / 2 - trim) * S, 0);
+  navyFront.position.set(0, (H / 2 - trim) * S, t); navyBack.position.set(0, (H / 2 - trim) * S, 0);
+  if (!hingeMesh) { hingeMesh = new THREE.Mesh(new THREE.BufferGeometry(), mat.hinge); hingeMesh.castShadow = true; root.add(hingeMesh); }
+}
+// the bend at the two horn tips: outer skin is an arc of radius = paper thickness around the hinge axis
+function updateHinge(theta, t, z0) {
+  const pos = [], col = [], idx = [], N = 14, R = t - z0;
+  const cR = new THREE.Color(P.colour.front), cN = new THREE.Color(P.colour.back);
+  for (const [x0, x1] of HINGE_X) {
+    const base = pos.length / 3;
+    for (let i = 0; i <= N; i++) {
+      const ph = theta * i / N, y = R * Math.sin(ph), z = z0 + R * Math.cos(ph), c = cR.clone().lerp(cN, i / N);
+      pos.push(x0, y, z, x1, y, z); col.push(c.r, c.g, c.b, c.r, c.g, c.b);
+      if (i < N) { const a = base + i * 2; idx.push(a, a + 1, a + 3, a, a + 3, a + 2); }
+    }
+  }
+  const g = hingeMesh.geometry;
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere();
+}
+
+/* ================= STATE ================= */
+const FOLD_STATES = { open: 1, half: .45, closed: 0, back: 0 };
+let P = null, STATE = q.get('state') && q.get('state') in FOLD_STATES ? q.get('state') : 'open';
+let openCur = FOLD_STATES[STATE], turnCur = STATE === 'back' ? Math.PI : 0;
+let lastPanelKey = '', lastGrain = -1, lastPrintKey = '';
+let spinA = 0, lastT = performance.now();
+
+function render(v) {
+  P = v;
+  // panels
+  const pk = JSON.stringify([v.paper.hornTrim, v.paper.thickness]);
+  if (pk !== lastPanelKey) { lastPanelKey = pk; buildPanels(v.paper.hornTrim, v.paper.thickness); }
+  // paper grain normals (regenerate only when the grain dial moves)
+  if (v.paper.grain !== lastGrain) { lastGrain = v.paper.grain; grainMat.uniforms.grainMm.value = v.paper.grain * .03; pass(grainMat, rtGrainN); }
+  // colours
+  const c = v.colour;
+  const prk = c.front + c.ink;
+  if (prk !== lastPrintKey) { lastPrintKey = prk; drawPrint(c.front, c.ink); }
+  if (NAVY !== c.back) { NAVY = c.back; drawNavyMap(); }
+  mat.redBack.color.set(c.inside); mat.navyBack.color.set(c.inside); mat.edge.color.set(c.inside).offsetHSL(0, 0, -.03);
+  document.body.style.setProperty('--stage-bg', c.backdrop);
+  scene.background = new THREE.Color(c.backdrop);
+  // light + paper
+  sun.intensity = v.light.strength;
+  hemi.intensity = v.light.ambient;
+  for (const m of Object.values(mat)) if (m.isMeshStandardMaterial) m.envMapIntensity = v.light.sheen;
+  [mat.redFront, mat.navyFront].forEach(m => m.roughness = v.paper.roughness);
+  document.querySelectorAll('#states button').forEach(bn => bn.setAttribute('aria-pressed', String(bn.dataset.s === STATE)));
+}
+
+let openTarget = openCur, turnTarget = turnCur;
+let frameUntil = performance.now() + 2500;   // after a state change, ease the camera to frame the card, then leave zoom to the user
+function setState(s, fromDial) {
+  frameUntil = performance.now() + 1800;
+  STATE = s; openTarget = FOLD_STATES[s]; turnTarget = s === 'back' ? Math.PI : 0;
+  if (kit && !fromDial) kit.setValues({ paper: { open: openTarget } });
+  document.querySelectorAll('#states button').forEach(bn => bn.setAttribute('aria-pressed', String(bn.dataset.s === STATE)));
+}
+document.querySelectorAll('#states button').forEach(bn => bn.onclick = () => setState(bn.dataset.s));
+
+/* ================= DIALKIT ================= */
+const DEF = {
+  light: { position: { x: -.6, y: .7 }, height: .45, strength: 1.5, ambient: .32, sheen: .12, spin: false },
+  paper: { open: openCur, hornTrim: 4, thickness: .4, grain: .5, roughness: .86 },
+  colour: { front: '#D71440', ink: '#7C223F', back: '#181C62', inside: '#FBF8F3', backdrop: '#EFEAE3' },
+};
+let kit = null;
+if (nodial) {
+  render(DEF);
+} else {
+  DialKit.createDialRoot({ position: 'top-right', theme: 'light' });
+  kit = DialKit.createDialKit('Concept 1 · Top Fold 譱', {
+    light: {
+      position: { type: 'pad', x: [DEF.light.position.x, -1, 1, 0.01], y: [DEF.light.position.y, -1, 1, 0.01] },
+      height: [DEF.light.height, 0.05, 2, 0.01],
+      strength: [DEF.light.strength, 0, 4, 0.05],
+      ambient: [DEF.light.ambient, 0, 2, 0.05],
+      sheen: [DEF.light.sheen, 0, 1.5, 0.05],
+      spin: false,
+    },
+    paper: {
+      open: [DEF.paper.open, 0, 1, 0.01],
+      hornTrim: [DEF.paper.hornTrim, 0.5, 20, 0.5],
+      thickness: [DEF.paper.thickness, 0.15, 1.2, 0.01],
+      grain: [DEF.paper.grain, 0, 1, 0.01],
+      roughness: [DEF.paper.roughness, 0.4, 1, 0.01],
+    },
+    colour: {
+      front: { type: 'color', default: DEF.colour.front },
+      ink: { type: 'color', default: DEF.colour.ink },
+      back: { type: 'color', default: DEF.colour.back },
+      inside: { type: 'color', default: DEF.colour.inside },
+      backdrop: { type: 'color', default: DEF.colour.backdrop },
+      _collapsed: true,
+    },
+  }, { id: 'shan-top-fold-1' });
+  kit.subscribe(v => {
+    if (Math.abs(v.paper.open - openTarget) > 1e-3) { openTarget = v.paper.open; STATE = openTarget > .99 ? 'open' : openTarget < .01 ? (turnTarget ? 'back' : 'closed') : 'half'; }
+    render(v);
+  });
+  if (q.get('state')) kit.setValues({ paper: { open: FOLD_STATES[STATE] } });
+}
+setState(STATE, true);
+
+/* ================= LOOP ================= */
+const tmpV = new THREE.Vector3();
+function layout() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  const off = nodial ? 0 : Math.min(170, w * .14);   // keep the card clear of the DialKit panel
+  camera.setViewOffset(w, h, off, 0, w, h);
+  camera.updateProjectionMatrix();
+  document.documentElement.style.setProperty('--cx', (w / 2 - off) + 'px');
+}
+addEventListener('resize', layout); layout();
+
+function frame(now) {
+  const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+  const v = P;
+  // fold + turn easing
+  const k = 1 - Math.exp(-dt * 5);
+  openCur += (openTarget - openCur) * k; turnCur += (turnTarget - turnCur) * k;
+  const theta = (1 - openCur) * Math.PI;                    // 0 = flat, π = closed
+  const t = v.paper.thickness;
+  const z0 = -.015;                                          // closed, the two inside faces sit a hair apart
+  navyPivot.position.z = z0; navyG.position.z = -z0;
+  navyPivot.rotation.x = -theta;
+  root.rotation.y = turnCur;
+  updateHinge(theta, t, z0);
+  // camera target follows the card's centre (open sheet vs closed card)
+  const cy = -(H / 2) * S;
+  if (!(window.__shan && __shan.hold) && now < frameUntil) {
+    controls.target.lerp(tmpV.set(0, openTarget > .5 ? 0 : cy, 0), k);
+    const want = openTarget > .5 ? 760 : 520, off = camera.position.clone().sub(controls.target), len = off.length();
+    camera.position.copy(controls.target).add(off.multiplyScalar((len + (want - len) * k) / len));
+  }
+  // light
+  if (v.light.spin) spinA += dt * .6;
+  const lx0 = v.light.position.x, ly0 = v.light.position.y, ca = Math.cos(spinA), sa = Math.sin(spinA);
+  const lx = lx0 * ca - ly0 * sa, ly = lx0 * sa + ly0 * ca;
+  const L = new THREE.Vector3(lx, ly, v.light.height).normalize();
+  sun.position.copy(L).multiplyScalar(600).add(controls.target); sun.target.position.copy(controls.target);
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__shan = { camera, controls, get kit() { return kit; }, renderer };
+// keyboard: ← → steps through the states
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input, select, textarea, [contenteditable]')) return;
+  const list = Object.keys(FOLD_STATES), i = list.indexOf(STATE);
+  if (e.key === 'ArrowRight') setState(list[Math.min(list.length - 1, i + 1)]);
+  if (e.key === 'ArrowLeft') setState(list[Math.max(0, i - 1)]);
+});
+})();
+</script>
+</body>
+</html>

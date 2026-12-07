@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3B · Kindness 善 · Kindness Grows</title>
+<link rel="stylesheet" href="assets/brand.css">
+<style>
+  :root { --W: 270px; --H: 610px; --ease: cubic-bezier(.65,.02,.23,1); --dur: 1.8s; }
+  html, body { height: 100%; overflow: hidden; }
+  body { background: radial-gradient(120% 90% at 50% 40%, var(--paper) 0%, var(--stage) 58%, var(--stage) 100%); }
+  .board { position: absolute; left: 50%; top: 50%; width: 1600px; height: 1000px; transform: translate(-50%,-50%) scale(var(--fit,1)); }
+  .preload, .preload * { transition: none !important; }
+
+  .cap { position: absolute; left: 64px; bottom: 56px; width: 380px; color: var(--ntu-blue); }
+  .cap .rule { width: 36px; height: 3px; background: var(--ntu-red); margin-bottom: 14px; }
+  .cap .kicker { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--grey-1); font-weight: 500; }
+  .cap h1 { margin: 8px 0 6px; font-size: 26px; font-weight: 900; text-transform: uppercase; line-height: 1; }
+  .cap h1 .cn { font-family: var(--font-cn); font-weight: 600; color: var(--ntu-red); margin-left: 4px; }
+  .cap p { margin: 0; font-size: 12.5px; line-height: 1.5; opacity: .8; }
+  .cap .spec { margin-top: 10px; font-size: 11px; letter-spacing: .06em; color: var(--grey-1); }
+  .ctrl { position: absolute; right: 64px; bottom: 60px; display: flex; border-radius: 999px; background: var(--paper);
+    box-shadow: 0 1px 0 rgba(24,28,98,.06), 0 8px 24px -12px rgba(24,28,98,.35); padding: 4px; }
+  .ctrl button { font: 500 12px/1 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--ntu-blue);
+    background: none; border: 0; padding: 11px 18px; border-radius: 999px; cursor: pointer; transition: background .3s, color .3s; }
+  .ctrl button[aria-pressed="true"] { background: var(--ntu-blue); color: var(--paper); }
+  .ctrl button:focus-visible { outline: 2px solid var(--ntu-red); outline-offset: 2px; }
+
+  .scene { position: absolute; inset: 0; perspective: 2600px; perspective-origin: 50% 22%; }
+  .floor { position: absolute; left: 50%; top: 786px; width: 1200px; height: 80px; margin-left: -600px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(24,28,98,.26), rgba(24,28,98,.08) 60%, rgba(24,28,98,0)); filter: blur(8px);
+    transition: transform var(--dur) var(--ease); }
+  .p { position: absolute; width: var(--W); height: var(--H); transform-style: preserve-3d; transform-origin: 0 50%;
+    transition: transform var(--dur) var(--ease); }
+  .p1 { left: 800px; top: 180px; }
+  .p .p { left: var(--W); top: 0; }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    filter: drop-shadow(0 1px 0 rgba(24,28,98,.5)) drop-shadow(0 14px 18px rgba(24,28,98,.22)) brightness(var(--lit,1));
+    transition: filter var(--dur) var(--ease); }
+  .face.back { transform: rotateY(180deg); }
+  .face svg.art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+  /* closed: accordion folded flat behind the goat cover */
+  [data-state="closed"] .p1 { transform: translateX(-150px) translateZ(220px) rotateY(-20deg); }
+  [data-state="closed"] .p2 { transform: rotateY(178.6deg); }
+  [data-state="closed"] .p3 { transform: rotateY(-178.6deg); }
+  [data-state="closed"] .p4 { transform: rotateY(178.6deg); }
+  [data-state="closed"] .floor { transform: translateY(62px) scaleX(.4) translateX(-40px); }
+  /* open: zig-zag panorama standing on the table */
+  [data-state="open"] .p1 { transform: translateX(-540px) translateZ(-60px) rotateY(16deg); }
+  [data-state="open"] .p2 { transform: rotateY(-32deg); }
+  [data-state="open"] .p3 { transform: rotateY(32deg); }
+  [data-state="open"] .p4 { transform: rotateY(-32deg); }
+  [data-state="open"] .p1 > .face.front, [data-state="open"] .p3 > .face.front { --lit: 1.03; }
+  [data-state="open"] .p2 > .face.front, [data-state="open"] .p4 > .face.front { --lit: .9; }
+
+  .pt { position: absolute; color: var(--paper); }
+  .lbl { font-size: 7.5px; letter-spacing: .2em; text-transform: uppercase; font-weight: 700; }
+  .body { font-size: 8.4px; line-height: 1.5; }
+  .body p { margin: 0 0 5px; }
+  .hl { font-weight: 900; text-transform: uppercase; line-height: .92; }
+  .fine { font-size: 6.6px; line-height: 1.45; }
+  .cn { font-family: var(--font-cn); }
+  .plate { position: absolute; background: var(--paper); border-radius: 10px; color: var(--ntu-blue); }
+</style>
+</head>
+<body data-state="closed" class="preload">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="foil" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1080" y2="610">
+      <stop offset="0" style="stop-color:var(--gold-dark)"/><stop offset=".14" style="stop-color:var(--gold-light)"/>
+      <stop offset=".25" style="stop-color:var(--gold)"/><stop offset=".37" stop-color="#F1DDAA"/><stop offset=".5" style="stop-color:var(--gold-dark)"/>
+      <stop offset=".64" style="stop-color:var(--gold-light)"/><stop offset=".76" style="stop-color:var(--gold)"/><stop offset=".88" stop-color="#F1DDAA"/><stop offset="1" style="stop-color:var(--gold-dark)"/>
+    </linearGradient>
+    <linearGradient id="bodyShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".10"/></linearGradient>
+    <symbol id="goat" viewBox="0 0 300 260" overflow="visible">
+      <path d="M104 166 L118 166 L115 230 L104 230 Z M196 166 L209 166 L210 230 L199 230 Z" style="fill:var(--gd)"/>
+      <path d="M103 228 h13 l1 8 h-15z M198 228 h13 l1 8 h-15z" style="fill:var(--gl)"/>
+      <path d="M78 122 C 66 112 60 98 62 86 C 74 92 84 106 90 118 Z" style="fill:var(--gb)"/>
+      <path d="M92 112 C 72 114 64 132 66 150 C 68 170 84 180 104 180 L 196 180 C 218 180 228 166 228 146 C 228 124 214 110 194 109 C 160 106 122 108 92 112 Z" style="fill:var(--gb)"/>
+      <path d="M86 128 C 104 124 122 136 124 156 C 125 168 120 176 112 180 L 104 180 C 84 180 68 170 66 150 C 66 140 74 130 86 128 Z" style="fill:var(--gs)"/>
+      <path d="M90 166 L113 170 L108 199 L111 234 L97 234 L95 201 Z" style="fill:var(--gb)"/>
+      <path d="M204 164 L220 160 L222 234 L208 234 Z" style="fill:var(--gb)"/>
+      <path d="M96 231 h16 l1.5 9 h-19z M207 231 h16 l1.5 9 h-19z" style="fill:var(--gl)"/>
+      <path d="M196 126 C 202 104 214 86 230 72 L 255 86 C 246 104 238 124 230 150 Z" style="fill:var(--gb)"/>
+      <path d="M204 108 C 218 117 234 121 247 118 L 243 131 C 230 135 212 130 199 121 Z" style="fill:var(--gc)"/>
+      <path d="M227 129 h8 v4 h-8z" style="fill:var(--gd)"/>
+      <circle cx="231" cy="140" r="7.5" style="fill:var(--gh)"/>
+      <path d="M236 72 C 222 63 206 64 194 74 C 208 82 226 82 240 78 Z" style="fill:var(--gd)"/>
+      <path d="M227 66 C 235 49 258 45 268 58 L 287 87 C 293 97 287 108 277 108 C 269 108 261 104 254 99 L 231 84 C 225 80 223 72 227 66 Z" style="fill:var(--gb)"/>
+      <path d="M258 103 C 266 108 272 108 279 107 L 268 134 Z" style="fill:var(--gd)"/>
+      <path d="M247 54 C 246 33 230 19 212 22 C 193 25 185 46 195 57 C 203 66 218 63 219 52 C 220 43 210 40 205 45" fill="none" style="stroke:var(--gh)" stroke-width="12" stroke-linecap="round"/>
+      <path d="M241 52 C 240 37 228 27 213 29" fill="none" style="stroke:var(--gh2)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M247 70 q 6 5.5 12 0" fill="none" style="stroke:var(--gl)" stroke-width="3.4" stroke-linecap="round"/>
+      <circle cx="262" cy="86" r="5.5" style="fill:var(--gc)" opacity=".5"/>
+      <ellipse cx="283" cy="95" rx="3.2" ry="2.3" style="fill:var(--gl)"/>
+      <path d="M276 102 q 4 2 8 -1" fill="none" style="stroke:var(--gl)" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <linearGradient id="pbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue-mid)"/><stop offset="1" style="stop-color:var(--ntu-blue)"/></linearGradient>
+    <linearGradient id="pfig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--blue-light)"/><stop offset="1" style="stop-color:var(--blue-sky)"/></linearGradient>
+    <symbol id="portrait" viewBox="0 0 200 240" preserveAspectRatio="xMidYMid slice">
+      <rect width="200" height="240" fill="url(#pbg)"/>
+      <circle cx="128" cy="92" r="70" style="fill:var(--blue-sky)" opacity=".35"/>
+      <path d="M6 240 C 14 196 52 176 100 174 C 148 176 186 196 194 240 Z" fill="url(#pfig)"/>
+      <path d="M58 240 C 66 210 82 196 100 194 C 118 196 134 210 142 240 Z" style="fill:var(--ntu-blue)" opacity=".28"/>
+      <path d="M86 138 h28 v40 c-8 8 -20 8 -28 0z" style="fill:var(--blue-sky)"/>
+      <ellipse cx="100" cy="108" rx="35" ry="43" fill="url(#pfig)"/>
+      <path d="M62 112 C 56 70 78 52 102 52 C 130 52 146 72 140 112 C 136 92 128 80 112 76 C 96 88 80 92 64 94 Z" style="fill:var(--ntu-blue)" opacity=".85"/>
+      <path d="M64 96 C 60 120 62 142 70 156 C 66 136 66 118 70 100 Z M138 98 C 142 122 140 142 132 156 C 136 136 136 118 132 102 Z" style="fill:var(--ntu-blue)" opacity=".85"/>
+    </symbol>
+    <!-- the whole panorama (1080 x 610) is built by script into #art and sliced per panel -->
+    <g id="art"></g>
+    <g id="artBack"></g>
+  </defs>
+</svg>
+
+<main class="board" aria-label="3D mockup of concept 3B">
+  <div class="scene">
+    <div class="floor"></div>
+    <div class="p p1">
+      <div class="face front" data-i="0">
+        <div class="pt lbl" style="left:22px; top:232px; color:var(--gold-light)">Year of the Goat 2027</div>
+        <div class="pt hl" style="left:22px; top:400px; font-size:41px;">Kindness<br>grows.</div>
+        <div class="pt" style="left:22px; top:504px; width:220px; font-size:11.5px; line-height:1.35; font-weight:500;">There’s a goat in every act of kindness.</div>
+        <div class="pt fine" style="left:22px; top:552px; width:160px; color:var(--blue-light);">Look up: the goat’s two horns grow into the first two strokes of 善, kindness.</div>
+        <div class="pt" style="left:206px; top:540px; width:44px; height:44px; border-radius:6px; background:var(--ntu-red); display:grid; place-items:center;"><span class="cn" style="font-size:30px; font-weight:600; line-height:1">善</span></div>
+      </div>
+      <div class="face back" data-i="0" data-back></div>
+      <div class="p p2">
+        <div class="face front" data-i="1">
+          <div class="plate" style="left:18px; top:240px; width:234px; height:348px;">
+            <img src="assets/ntu-logo.png" alt="NTU Singapore" style="position:absolute; left:16px; top:16px; width:96px;">
+            <div class="pt hl" style="left:16px; top:70px; width:204px; font-size:17px; color:var(--ntu-red);">Kindness starts<br>with a goat.</div>
+            <div class="pt body" style="left:16px; top:112px; width:204px; color:var(--ntu-blue);">
+              <p>Dear Alumni,</p>
+              <p>As we welcome the Year of the Goat, a season of kindness, togetherness and fresh starts, we invite you to open a door for an NTU student.</p>
+              <p>Qualifying donations to NTU are eligible for a 250% tax deduction. As a token of our thanks, you will receive an exclusive NTU Lunar New Year gift when you give a minimum of S$5.</p>
+              <p>Wishing you and your loved ones good health and prosperity in the new year.</p>
+            </div>
+            <svg style="position:absolute; left:16px; top:282px;" width="80" height="22" viewBox="0 0 110 30" aria-hidden="true"><path d="M3 22 C 10 6 16 4 15 14 C 14 22 9 26 12 18 C 16 10 22 10 22 17 C 22 23 26 14 30 13 C 33 12 31 20 35 19 C 40 18 42 8 46 9 C 48 10 44 22 48 21 C 54 19 56 12 60 14 C 63 16 60 22 66 20 C 72 18 78 14 90 12" fill="none" style="stroke:var(--ntu-blue)" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <div class="pt fine" style="left:16px; top:306px; width:210px; color:var(--blue-mid);"><b style="color:var(--ntu-blue)">Esther Quek</b> · Senior Assistant Director, Annual Giving, University Advancement Office</div>
+          </div>
+        </div>
+        <div class="face back" data-i="1" data-back></div>
+        <div class="p p3">
+          <div class="face front" data-i="2">
+            <div class="pt lbl" style="left:0; width:270px; text-align:center; top:396px; color:var(--gold-light)">A student’s story</div>
+            <div class="pt" style="left:24px; top:414px; width:222px; text-align:center; font-size:11.2px; line-height:1.36; font-weight:500;">“Your support gave me the peace of mind to focus on my studies and on my family. One day, I hope to do the same for another student.”</div>
+            <div class="pt fine" style="left:24px; top:524px; width:222px; text-align:center; color:var(--blue-light);"><b style="color:var(--paper)">Student Name</b>, Year 2, School of X<br>Recipient of the SG60 Bursary</div>
+            <div class="pt lbl" style="left:0; width:270px; text-align:center; top:572px; color:var(--blue-light); font-size:6px;">Student photo above</div>
+          </div>
+          <div class="face back" data-i="2" data-back></div>
+          <div class="p p4">
+            <div class="face front" data-i="3">
+              <div class="plate" style="left:18px; top:240px; width:234px; height:348px;">
+                <div class="pt" style="left:16px; top:16px; width:96px; padding:6px; border:1.5px solid var(--ntu-blue); border-radius:6px; background:var(--paper);">
+                  <svg class="qr" viewBox="0 0 29 29" width="82" height="82" shape-rendering="crispEdges"></svg>
+                </div>
+                <div class="pt" style="left:124px; top:20px; width:96px;">
+                  <div class="hl" style="font-size:15px; color:var(--ntu-red);">Scan<br>to give</div>
+                  <div class="fine" style="margin-top:6px; color:var(--ntu-blue); font-size:7.2px;">ntu.edu.sg/giving</div>
+                  <div class="fine" style="margin-top:6px; color:var(--blue-mid);">Every gift helps an NTU student grow.</div>
+                </div>
+                <div class="pt" style="left:16px; top:130px; width:204px; color:var(--ntu-blue);">
+                  <div class="lbl" style="color:var(--ntu-red)">250% tax deduction</div>
+                  <div class="body" style="margin-top:3px;">The Singapore Government extends a 250% tax deduction on qualifying donations made to NTU Singapore, an approved Institution of a Public Character (IPC), in support of education.</div>
+                  <div class="lbl" style="margin-top:9px; color:var(--gold-dark)">A gift for you</div>
+                  <div class="body" style="margin-top:3px;">Give by 28 February 2027 and receive an exclusive NTU Year of the Goat gift (e.g. red packet set / mini goat plush).</div>
+                </div>
+                <div class="pt" style="left:16px; top:282px; width:204px; height:1px; background:var(--grey-2);"></div>
+                <div class="pt body" style="left:16px; top:290px; width:204px; color:var(--ntu-blue); font-size:7.6px;">Interested in establishing a named fund? Contact Jonathan Goh at <b>jonathan.goh@ntu.edu.sg</b>.</div>
+                <div class="pt fine" style="left:16px; top:324px; color:var(--grey-1);">SG60 Bursary Fund · NTU Singapore</div>
+              </div>
+            </div>
+            <div class="face back" data-i="3" data-back></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cap">
+    <div class="rule"></div>
+    <div class="kicker">Concept 3 · Kindness</div>
+    <h1>3B Kindness Grows <span class="cn">善</span></h1>
+    <p>A goat is cut into the top edge. Its horns curl up into gold vines and red blossoms, the first two strokes of 善. Pull it open and the vines run across the whole spread, carrying the letter, the student’s story and the QR.</p>
+    <div class="spec">4-panel accordion · 100 × 150 mm panels, opens to 400 mm · die-cut top edge · gold foil</div>
+  </div>
+  <nav class="ctrl" aria-label="View">
+    <button data-to="closed">Closed</button>
+    <button data-to="open">Open</button>
+  </nav>
+</main>
+
+<script>
+(function () {
+  var W = 270, H = 610, TOP = 210, NS = 'http://www.w3.org/2000/svg';
+  // ---------- panorama art in world coordinates ----------
+  var blossoms = [ // x, y, r
+    [70, 44, 30], [216, 38, 34], [404, 66, 44], [612, 104, 30], [748, 50, 40], [908, 76, 36]
+  ];
+  var buds = [[328, 118, 11, -30], [520, 112, 10, 20], [1046, 100, 12, 25], [684, 34, 9, -10], [160, 18, 8, 10]];
+  var leaves = [ // x, y, length, angle
+    [104, 70, 30, 200], [182, 66, 30, -20], [244, 104, 36, -35], [270, 150, 30, 40], [348, 132, 34, 210], [452, 114, 36, -25],
+    [478, 152, 30, 30], [556, 150, 34, -40], [660, 146, 32, 220], [700, 120, 34, -60], [790, 110, 34, 200], [856, 138, 34, -30],
+    [952, 122, 36, -20], [1000, 146, 30, 40], [1050, 140, 28, -50], [380, 108, 28, -70], [940, 92, 28, 200]
+  ];
+  var vines = [
+    'M134 99 C 124 78 104 70 88 58',                                   // horn vine, left stroke of 丷
+    'M140 100 C 150 78 172 62 198 52',                                 // horn vine, right stroke of 丷
+    'M176 64 C 236 70 236 150 296 146 C 352 142 362 96 404 96 C 452 96 456 152 500 152 C 548 152 572 118 610 118 C 652 118 660 160 692 160 C 728 160 728 92 748 86 C 780 92 790 154 828 152 C 866 150 872 100 906 98 C 946 98 952 152 992 150 C 1022 148 1030 118 1046 108',
+    'M404 96 L 404 92', 'M736 92 C 740 80 744 70 748 64', 'M160 30 C 170 44 176 54 178 64', 'M684 44 C 690 70 690 100 690 120',
+    'M296 146 C 300 170 300 190 300 214', 'M500 152 C 498 176 496 196 496 214', 'M692 160 C 694 182 694 200 694 214',
+    'M828 152 C 828 178 826 196 826 214', 'M992 150 C 994 176 994 196 994 214'
+  ];
+  // printed vines on the panel body (thin foil lines that hold the content)
+  var bodyVines = [
+    'M300 214 C 300 226 292 232 290 240', 'M496 214 C 498 226 506 232 514 240',
+    'M694 214 C 694 230 690 238 675 242', 'M826 214 C 826 228 832 234 836 240', 'M994 214 C 994 226 986 232 980 240',
+    // a printed sprig across the cover body (p1)
+    'M0 318 C 34 312 54 278 96 282 C 140 286 146 336 194 330 C 226 326 238 300 262 292',
+    // wreath around the student photo (p3)
+    'M675 242 C 628 244 606 280 610 312 C 614 350 640 372 676 372 C 712 372 740 350 742 312 C 744 280 722 246 690 242'
+  ];
+  var bodyBlossoms = [[96, 282, 17], [194, 330, 13]];
+  var bodyLeaves = [[30, 312, 20, 200], [58, 292, 22, -50], [128, 306, 22, 50], [150, 326, 20, -30], [232, 312, 20, 120], [246, 296, 20, -40], [612, 286, 22, 230], [606, 330, 22, 150], [744, 286, 22, -50], [742, 336, 22, 30], [650, 370, 20, 160], [704, 370, 20, 20]];
+
+  function leafPath(x, y, len, ang, grow) {
+    var g = grow || 0, l = len + g * 2, w = len * .34 + g;
+    return '<path transform="translate(' + x + ' ' + y + ') rotate(' + ang + ')" d="M' + (-g) + ' 0 C ' + (l * .25 - g) + ' ' + (-w) + ' ' + (l * .75 - g) + ' ' + (-w) + ' ' + (l - g) + ' 0 C ' + (l * .75 - g) + ' ' + w + ' ' + (l * .25 - g) + ' ' + w + ' ' + (-g) + ' 0Z"';
+  }
+  function blossom(x, y, r, paper) {
+    var s = '', i, a, pr = r * .46, d = r * .54;
+    for (i = 0; i < 5; i++) {
+      a = (i * 72 - 90) * Math.PI / 180;
+      s += '<circle cx="' + (x + Math.cos(a) * d).toFixed(1) + '" cy="' + (y + Math.sin(a) * d).toFixed(1) + '" r="' + (paper ? pr + 5 : pr).toFixed(1) + '"/>';
+    }
+    s += '<circle cx="' + x + '" cy="' + y + '" r="' + (paper ? r * .5 + 5 : r * .5) + '"/>';
+    return s;
+  }
+  function blossomPrint(x, y, r) {
+    var s = '<g style="fill:var(--ntu-red)">' + blossom(x, y, r) + '</g>', i, a;
+    // petal notches + light centre
+    for (i = 0; i < 5; i++) {
+      a = (i * 72 - 90) * Math.PI / 180;
+      s += '<path d="M' + (x + Math.cos(a) * r * .5).toFixed(1) + ' ' + (y + Math.sin(a) * r * .5).toFixed(1) + ' L ' + (x + Math.cos(a) * r * .9).toFixed(1) + ' ' + (y + Math.sin(a) * r * .9).toFixed(1) + '" style="stroke:var(--red-pink)" stroke-width="' + (r * .08).toFixed(1) + '" stroke-linecap="round"/>';
+    }
+    s += '<circle cx="' + x + '" cy="' + y + '" r="' + (r * .3).toFixed(1) + '" style="fill:var(--red-pink)"/>';
+    for (i = 0; i < 7; i++) {
+      a = (i * 51.4 - 90) * Math.PI / 180;
+      s += '<line x1="' + x + '" y1="' + y + '" x2="' + (x + Math.cos(a) * r * .34).toFixed(1) + '" y2="' + (y + Math.sin(a) * r * .34).toFixed(1) + '" stroke="url(#foil)" stroke-width="' + (r * .035 + .6).toFixed(1) + '"/>';
+      s += '<circle cx="' + (x + Math.cos(a) * r * .36).toFixed(1) + '" cy="' + (y + Math.sin(a) * r * .36).toFixed(1) + '" r="' + (r * .055 + .8).toFixed(1) + '" fill="url(#foil)"/>';
+    }
+    return s;
+  }
+  function bud(x, y, r, ang, paper) {
+    var g = paper ? 5 : 0;
+    return '<ellipse transform="translate(' + x + ' ' + y + ') rotate(' + ang + ')" cx="0" cy="0" rx="' + (r * .8 + g) + '" ry="' + (r + g) + '"/>';
+  }
+  var goatT = 'translate(0 82) scale(.64)';
+  var paperGoat = '<g transform="' + goatT + '"><use href="#goat" width="300" height="260" stroke-width="12" stroke-linejoin="round" style="stroke:var(--ntu-blue);--gb:var(--ntu-blue);--gs:var(--ntu-blue);--gd:var(--ntu-blue);--gl:var(--ntu-blue);--gh:var(--ntu-blue);--gh2:var(--ntu-blue);--gc:var(--ntu-blue)"/>' +
+    '<path d="M247 54 C 246 33 230 19 212 22 C 193 25 185 46 195 57 C 203 66 218 63 219 52" fill="none" style="stroke:var(--ntu-blue)" stroke-width="24" stroke-linecap="round"/></g>';
+
+  function paperLayer() {
+    var s = '<g style="fill:var(--ntu-blue)">';
+    s += '<rect x="0" y="' + TOP + '" width="1080" height="' + (H - TOP) + '" rx="0"/>';
+    s += paperGoat;
+    s += '<g fill="none" style="stroke:var(--ntu-blue)" stroke-width="15" stroke-linecap="round">' + vines.map(function (d) { return '<path d="' + d + '"/>'; }).join('') + '</g>';
+    blossoms.forEach(function (b) { s += blossom(b[0], b[1], b[2], true); });
+    buds.forEach(function (b) { s += bud(b[0], b[1], b[2], b[3], true); });
+    leaves.forEach(function (l) { s += leafPath(l[0], l[1], l[2], l[3], 5) + '/>'; });
+    return s + '</g>';
+  }
+  function printLayer(front) {
+    var s = '<rect x="0" y="' + TOP + '" width="1080" height="' + (H - TOP) + '" fill="url(#bodyShade)"/>';
+    s += '<g fill="none" stroke="url(#foil)" stroke-width="5" stroke-linecap="round">' + vines.map(function (d) { return '<path d="' + d + '"/>'; }).join('') + '</g>';
+    if (front) s += '<g fill="none" stroke="url(#foil)" stroke-width="3" stroke-linecap="round">' + bodyVines.map(function (d) { return '<path d="' + d + '"/>'; }).join('') + '</g>';
+    leaves.forEach(function (l) {
+      s += leafPath(l[0], l[1], l[2], l[3]) + ' fill="url(#foil)"/>';
+      s += '<path transform="translate(' + l[0] + ' ' + l[1] + ') rotate(' + l[3] + ')" d="M2 0 L' + (l[2] - 4) + ' 0" style="stroke:var(--gold-dark)" stroke-width="1.2" opacity=".7"/>';
+    });
+    if (front) bodyLeaves.forEach(function (l) { s += leafPath(l[0], l[1], l[2], l[3]) + ' fill="url(#foil)"/>'; });
+    if (front) bodyBlossoms.forEach(function (b) { s += blossomPrint(b[0], b[1], b[2]); });
+    buds.forEach(function (b) { s += '<g style="fill:var(--ntu-red)">' + bud(b[0], b[1], b[2], b[3]) + '</g>' + '<g transform="translate(' + b[0] + ' ' + b[1] + ') rotate(' + b[3] + ')"><path d="M' + (-b[2] * .8) + ' ' + (b[2] * .4) + ' Q 0 ' + (b[2] * 1.5) + ' ' + (b[2] * .8) + ' ' + (b[2] * .4) + '" fill="url(#foil)"/></g>'; });
+    blossoms.forEach(function (b) { s += blossomPrint(b[0], b[1], b[2]); });
+    if (front) {
+      s += '<g transform="' + goatT + '"><use href="#goat" width="300" height="260" style="--gb:var(--paper);--gs:var(--grey-3);--gd:var(--grey-2);--gl:var(--ntu-blue);--gh:url(#foil);--gh2:#F1DDAA;--gc:var(--ntu-red)"/></g>';
+      // student photo in the wreath
+      s += '<clipPath id="ph"><circle cx="676" cy="307" r="56"/></clipPath><g clip-path="url(#ph)"><svg x="616" y="244" width="120" height="132" viewBox="0 0 200 240" preserveAspectRatio="xMidYMid slice"><use href="#portrait"/></svg></g>';
+      s += '<circle cx="676" cy="307" r="56" fill="none" style="stroke:var(--paper)" stroke-width="2.5"/>';
+    } else {
+      s += '<g transform="' + goatT + '"><use href="#goat" width="300" height="260" style="--gb:var(--blue-mid);--gs:var(--blue-mid);--gd:var(--blue-mid);--gl:var(--blue-mid);--gh:url(#foil);--gh2:var(--gold-light);--gc:var(--blue-mid)"/></g>';
+      // reverse side: quiet repeat of tiny 善 seals
+      for (var x = 40; x < 1080; x += 90) for (var y = 260; y < 600; y += 90) {
+        s += '<text x="' + (x + ((y / 90) % 2) * 45) + '" y="' + y + '" style="fill:var(--blue-mid); font: 600 22px var(--font-cn)" text-anchor="middle">善</text>';
+      }
+    }
+    return s;
+  }
+  document.getElementById('art').innerHTML = paperLayer() + printLayer(true);
+  document.getElementById('artBack').innerHTML = paperLayer() + printLayer(false);
+
+  // slice the panorama into the four panels
+  document.querySelectorAll('.face').forEach(function (f) {
+    var i = +f.dataset.i, x0 = i * W, back = f.hasAttribute('data-back');
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', x0 + ' 0 ' + W + ' ' + H);
+    svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', 'art');
+    svg.innerHTML = back
+      ? '<g transform="translate(' + (2 * x0 + W) + ' 0) scale(-1 1)"><use href="#artBack"/></g>'
+      : '<use href="#art"/>';
+    // clip to this panel's slice so neighbours never bleed across the fold
+    var cid = 'c' + i + (back ? 'b' : 'f');
+    svg.innerHTML = '<clipPath id="' + cid + '"><rect x="' + x0 + '" y="-200" width="' + W + '" height="' + (H + 400) + '"/></clipPath><g clip-path="url(#' + cid + ')">' + svg.innerHTML + '</g>';
+    f.insertBefore(svg, f.firstChild);
+  });
+
+  // QR placeholder
+  document.querySelectorAll('svg.qr').forEach(function (svg) {
+    var n = 29, out = '', seed = 20270206;
+    function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+    function finder(x, y) { return '<rect x="' + x + '" y="' + y + '" width="7" height="7" fill="currentColor"/><rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="5" height="5" style="fill:var(--paper)"/><rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="3" height="3" fill="currentColor"/>'; }
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+      if ((x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9)) continue;
+      if ((x === 6 || y === 6) ? (x + y) % 2 === 0 : rnd() > .52) out += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="currentColor"/>';
+    }
+    out += finder(0, 0) + finder(n - 7, 0) + finder(0, n - 7) + '<rect x="20" y="20" width="5" height="5" fill="currentColor"/><rect x="21" y="21" width="3" height="3" style="fill:var(--paper)"/><rect x="22" y="22" width="1" height="1" fill="currentColor"/>';
+    svg.style.color = 'var(--ntu-blue)'; svg.innerHTML = out;
+  });
+
+  var states = ['closed', 'open'];
+  function setState(s) {
+    if (states.indexOf(s) < 0) s = 'closed';
+    document.body.dataset.state = s;
+    document.querySelectorAll('.ctrl button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.to === s); });
+  }
+  document.querySelectorAll('.ctrl button').forEach(function (b) { b.addEventListener('click', function () { setState(b.dataset.to); }); });
+  setState(new URLSearchParams(location.search).get('state') || location.hash.replace('#', '') || 'closed');
+  function fit() { document.documentElement.style.setProperty('--fit', Math.min(innerWidth / 1600, innerHeight / 1000)); }
+  addEventListener('resize', fit); fit();
+  requestAnimationFrame(function () { requestAnimationFrame(function () { document.body.classList.remove('preload'); }); });
+})();
+</script>
+<script src="assets/nav.js"></script>
+</body>
+</html>

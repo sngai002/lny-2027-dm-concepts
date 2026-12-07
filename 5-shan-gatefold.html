@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept 5 · Gate Fold 譱</title>
+<link rel="stylesheet" href="assets/brand.css">
+<link rel="stylesheet" href="vendor/dialkit/styles.css">
+<style>
+  html, body { height: 100%; overflow: hidden; }
+  body { background: var(--stage-bg, var(--stage)); transition: background .4s; }
+  .stage { position: fixed; inset: 0;
+    background: radial-gradient(ellipse at var(--cx, 40%) 40%, rgba(255,255,255,.55), rgba(255,255,255,0) 60%); }
+  /* the drop shadow sits on the flattened 3D scene, so it follows the doors as they swing */
+  .scene { position: absolute; inset: 0; perspective: 2600px; perspective-origin: var(--cx, 40%) var(--cy, 46%);
+    filter: drop-shadow(0 10px 14px rgba(24,28,98,.16)) drop-shadow(0 2px 3px rgba(24,28,98,.10)); }
+  .world { position: absolute; left: var(--cx, 40%); top: var(--cy, 46%); width: 0; height: 0; transform-style: preserve-3d;
+    transition: transform 1.1s cubic-bezier(.2,.75,.2,1); }
+  .card { position: absolute; left: 0; top: 0; width: 402px; height: 579px; zoom: 2.5; transform-style: preserve-3d;
+    transition: transform 1.1s cubic-bezier(.2,.75,.2,1); }
+  .panel { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 1.1s cubic-bezier(.25,.8,.25,1); }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .face.edge { backface-visibility: visible; -webkit-backface-visibility: visible; }
+  .face > svg { position: absolute; left: -40px; top: -40px; width: 482px; height: 659px; overflow: visible; display: block; pointer-events: none; }
+  .ov, .clip { position: absolute; left: -40px; top: -40px; width: 482px; height: 659px; pointer-events: none;
+    -webkit-mask-size: 482px 659px; mask-size: 482px 659px; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+  .ov { opacity: 0; transition: opacity 1.1s cubic-bezier(.25,.8,.25,1); }
+  .guides { opacity: 0; transition: opacity .4s; }
+  body.showguides .guides { opacity: 1; }
+  body.instant .world, body.instant .card, body.instant .panel, body.instant .ov { transition: none !important; }
+
+  /* content (inside / back) */
+  .zone { position: absolute; display: flex; flex-direction: column; justify-content: center; gap: 7px;
+    color: var(--ntu-blue); font-family: var(--font); font-size: 8.2px; line-height: 1.45; }
+  .zone.c { align-items: center; text-align: center; }
+  .zone p { margin: 0 0 5px; }
+  .zone img.logo { height: 24px; align-self: flex-start; }
+  .zone.c img.logo { align-self: center; }
+  .hl { font-weight: 900; text-transform: uppercase; font-size: 30px; line-height: .92; color: var(--accent-in, var(--ntu-red)); letter-spacing: .01em; }
+  .eb { font-weight: 700; text-transform: uppercase; letter-spacing: .16em; font-size: 6.6px; line-height: 1.5; color: var(--accent-in, var(--ntu-red)); }
+  .sig b { display: block; font-size: 9px; }
+  .q { font-weight: 500; font-size: 11.5px; line-height: 1.35; }
+  .zone small { font-size: 7px; color: var(--grey-1); line-height: 1.45; display: block; }
+  .mid { font-weight: 900; font-size: 17px; line-height: 1; text-transform: uppercase; color: var(--accent-in, var(--ntu-red)); }
+  .ph { width: 92px; height: 92px; border-radius: 50%; overflow: hidden; flex: none; position: relative; background: var(--blue-light); }
+  .ph span { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 5.6px; letter-spacing: .14em; text-transform: uppercase; color: #fff; }
+  svg.qr { width: 92px; height: 92px; flex: none; }
+  .seal { font-family: var(--font-cn); font-weight: 900; font-size: 64px; color: var(--accent-in, var(--ntu-red)); line-height: 1; }
+  .rule { width: 34px; height: 2px; background: var(--accent-in, var(--ntu-red)); flex: none; }
+
+  /* caption + states */
+  .caption { position: fixed; left: 36px; bottom: 30px; max-width: 340px; color: var(--ntu-blue); }
+  .caption .k { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; font-weight: 700; color: var(--ntu-red); }
+  .caption h1 { margin: 6px 0 8px; font-size: 24px; font-weight: 900; text-transform: uppercase; line-height: 1; }
+  .caption p { margin: 0 0 6px; font-size: 12.5px; line-height: 1.45; }
+  .states { position: fixed; left: var(--cx, 40%); transform: translateX(-50%); bottom: 28px; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.8); box-shadow: 0 6px 20px -10px rgba(24,28,98,.4); }
+  .states button { all: unset; cursor: pointer; padding: 10px 16px; border-radius: 999px; font: 700 11.5px/1 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--ntu-blue); white-space: nowrap; }
+  .states button[aria-pressed="true"] { background: var(--ntu-blue); color: #fff; }
+  .states button:focus-visible { outline: 2px solid var(--ntu-red); outline-offset: 2px; }
+  .legend { position: fixed; right: 24px; bottom: 30px; display: none; gap: 14px; font: 700 10.5px/1 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--ntu-blue); }
+  .legend i { display: inline-block; width: 22px; height: 0; vertical-align: middle; margin-right: 6px; border-top: 2px solid #E6007E; }
+  .legend i.f { border-top: 2px dashed #009FE3; }
+  body.showguides .legend { display: flex; }
+  body.nodial .caption { display: none; }
+  body:not(.nodial) .legend { bottom: auto; top: 16px; right: 300px; }
+</style>
+</head>
+<body>
+<div class="stage"><div class="scene"><div class="world" id="world"><div class="card" id="card"></div></div></div></div>
+<div class="caption" id="caption">
+  <div class="k">Concept 5 · Gate Fold 譱</div>
+  <h1>譱 opens from the middle</h1>
+  <p id="capText"></p>
+</div>
+<div class="legend" aria-hidden="true"><span><i></i>Die-cut</span><span><i class="f"></i>Fold</span></div>
+<div class="states" id="states"></div>
+
+<script src="vendor/dialkit/browser.global.js"></script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const FW = 402, FH = 579, HX = FW / 2;   // artwork box (Figma units = px); doors split on HX
+const HINGE_TOP = 233.063;                // widest strokes start here; hinge runs from here down
+const HINGE_END_R = 545.33;               // right hinge stops where the base's rounded corner starts
+let UID = 0; const uid = p => p + (++UID);
+const R = (x0, y0, x1, y1) => `M${x0},${y0}H${x1}V${y1}H${x0}Z`;
+
+/* ================= GEOMETRY (Figma "Group 6", node 23:199) ================= */
+// main 譱 (羊 + 吉吉 top part), exact Figma path
+const MAIN = 'M221 48.8711H219.652H181.723V15.4132H90.0936C79.5787 15.4132 68.6883 9.02236 61.5532 0V48.8711H30.384V116.915H136.284V141.967H32.2617V210.011H136.284V233.063H0V301.106H136.284V322.394V326.413H104.54C94.0255 326.413 83.1351 320.022 76 311V358.977H75.8767H0V411.894H75.8767V421.768H3.28799V474.432H166.302H234.712H398.698V421.768H325.804V411.894H402V358.977H325.804H325.17V311C318.035 320.022 307.145 326.413 296.63 326.413H264.646C264.649 317.997 264.693 317.556 264.709 317.385C264.713 317.343 264.716 317.317 264.716 317.196V301.106H402V233.063H264.716V210.011H368.738V141.967H264.716V116.915H370.616V48.8711H341.17V0C334.035 9.02236 323.145 15.4132 312.63 15.4132H221V48.8711ZM162.123 421.768H166.302H234.712H239.196V411.894H238H163H162.123V421.768Z';
+// bottom strip (口 row). Its sides are pushed out to x = 0 / 402 so they sit on the hinge lines.
+function stripPath(h) {
+  const T = 482.53, SB = 536.46;
+  const w = 8.87 * h.thick, sh = 11.39 * h.thick, c = h.curl, L = h.slot;
+  const hook = (x0) => {
+    const xe = x0 + w, ye = Math.min(SB - 1, T + c * 1.06);
+    return { start: `H${xe + c}C${xe + c * .45},${T} ${xe},${T + c * .49} ${xe},${ye}V${SB}H${x0 - L}V${SB - sh}H${x0}V${T}`, x0 };
+  };
+  const a = hook(139.61), b = hook(303.2);
+  return `M${a.x0 - L},${SB}V${SB - sh}H${a.x0}V${T}H16.69C9.97,${T} 4.87,481.55 .22,479.35L0,479.24V579H365.17C384.5,579 402,564.06 402,545.33V${T}` +
+    b.start + a.start.replace(/V482\.53$/, '').replace(/H139\.61$/, '') + 'Z';
+}
+// die-cut silhouette: the printed white gaps are bridged (one solid piece, no holes).
+// Sides from y 233 down are straightened to x = 0 / 402: that straight run is the hinge.
+const STRIP_PAPER = 'M0,482H402V545.33C402,564.06 384.5,579 365.17,579H0Z';
+const PAPER = [MAIN, R(32.26, 116.5, 368.74, 142.4), R(32.26, 209.6, 368.74, 233.5), R(0, 300.7, FW, 359.4), R(0, 411.5, FW, 483), STRIP_PAPER];
+const inkMain = () => [MAIN, R(0, 421.77, 3.6, 474.43), R(398.4, 421.77, FW, 474.43)];
+
+/* ================= SVG BUILDERS ================= */
+const VB = 'viewBox="-40 -40 482 659"';
+const mirrorT = mirror => mirror ? `transform="translate(${FW} 0) scale(-1 1)"` : '';
+const bandDef = (id, band) => band ? `<clipPath id="${id}band"><rect x="${band[0]}" y="-60" width="${band[1] - band[0]}" height="${FH + 120}"/></clipPath>` : '';
+const bandAttr = (id, band) => band ? `clip-path="url(#${id}band)"` : '';
+const stroked = (fill, extra = 0) => {
+  const w = Math.max(0, 2 * P.margin + extra);
+  return PAPER.map(d => `<path d="${d}" fill="${fill}" ${w > 0 ? `stroke="${fill}" stroke-width="${w}" stroke-linejoin="${P.corner}" stroke-miterlimit="4"` : ''}/>`).join('');
+};
+const paperG = fill => `<g>${stroked(fill)}</g>`;
+
+/* die-line guides: cut outline (ring mask), hinge folds (dashed), centre cut between the doors */
+function guidesG(id, door = true) {
+  const m = P.margin;
+  const lines = [
+    [-m, HINGE_TOP - m, -m, FH + m],
+    [FW + m, HINGE_TOP - m, FW + m, HINGE_END_R],
+  ];
+  return `<g class="guides">
+    <mask id="${id}ring" maskUnits="userSpaceOnUse" x="-60" y="-60" width="522" height="699">
+      <g>${stroked('#fff', 1)}</g><g>${PAPER.map(d => `<path d="${d}" fill="#000" stroke="#000" stroke-width="${Math.max(.01, 2 * m - 1)}" stroke-linejoin="${P.corner}" stroke-miterlimit="4"/>`).join('')}</g>
+    </mask>
+    <rect x="-60" y="-60" width="522" height="699" fill="#E6007E" mask="url(#${id}ring)"/>
+    ${door ? `<line x1="${HX}" y1="${48.87 - m}" x2="${HX}" y2="${FH + m}" stroke="#E6007E" stroke-width="1.6"/>` : ''}
+    ${lines.map(([a, b, c, d]) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${COL.inside}" stroke-width="2.4"/><line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#009FE3" stroke-width="1.2" stroke-dasharray="5 3.5"/>`).join('')}
+  </g>`;
+}
+
+/* the cover: paper + gradient ink, flat print. band = which door half. */
+function coverSVG(p, band) {
+  const id = uid('k'), g = p.grad;
+  return `<svg ${VB}><defs>
+      <linearGradient id="${id}grad" x1="201" y1="${g.start}" x2="201" y2="${g.end}" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="${COL.top}"/><stop offset="${g.mid}" stop-color="${COL.mid}"/><stop offset="1" stop-color="${COL.bottom}"/>
+      </linearGradient>
+      <clipPath id="${id}sil">${PAPER.map(d => `<path d="${d}"/>`).join('')}</clipPath>
+      <mask id="${id}silm" maskUnits="userSpaceOnUse" x="-60" y="-60" width="522" height="699">${stroked('#fff')}</mask>
+      ${bandDef(id, band)}</defs>
+    <g ${bandAttr(id, band)}>
+      ${paperG(COL.paper)}
+      <g clip-path="url(#${id}sil)">
+        ${inkMain().map(d => `<path d="${d}" fill="url(#${id}grad)" fill-rule="evenodd"/>`).join('')}
+        <path d="${stripPath(p.hooks)}" fill="${COL.strip}" fill-rule="evenodd"/>
+      </g>
+      <line x1="${HX}" y1="-60" x2="${HX}" y2="${FH + 60}" stroke="rgba(10,12,40,.34)" stroke-width=".8" mask="url(#${id}silm)"/>
+      ${guidesG(id)}
+    </g></svg>`;
+}
+function paperSVG(band, mirror, fill, guides = true) {
+  const id = uid('p');
+  return `<svg ${VB}><defs>${bandDef(id, band)}</defs><g ${bandAttr(id, band)}><g ${mirrorT(mirror)}>${paperG(fill)}${guides ? guidesG(id, !!band) : ''}</g></g></svg>`;
+}
+/* CSS mask (silhouette incl. margin, optional band + mirror) for content and shading layers */
+function maskCSS(band, mirror) {
+  const b = band ? `<clipPath id="b"><rect x="${band[0]}" y="-60" width="${band[1] - band[0]}" height="${FH + 120}"/></clipPath>` : '';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="482" height="659" ${VB}><defs>${b}</defs><g ${band ? 'clip-path="url(#b)"' : ''}><g ${mirrorT(mirror)}>${stroked('#000')}</g></g></svg>`;
+  const url = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  return `-webkit-mask-image:${url};mask-image:${url}`;
+}
+const ov = (key, band, mirror, bg) => `<div class="ov" data-ov="${key}" style='${maskCSS(band, mirror)};background:${bg}'></div>`;
+
+/* ================= CONTENT ================= */
+const T = {
+  eyebrow: '<div class="eb">Lunar New Year 2027<br>SG60 Bursary Fund</div>',
+  hl: '<div class="hl">A year of<br>kindness</div>',
+  letter: `<div><p>Dear Alumni,</p><p>As we welcome the Year of the Goat, a season of kindness, togetherness and fresh starts, we invite you to open a door for an NTU student.</p><p>Qualifying donations to NTU are eligible for a 250% tax deduction. Give a minimum of S$5 and receive an exclusive NTU Lunar New Year gift.</p><p>Wishing you and your loved ones good health and prosperity in the new year.</p></div>`,
+  sig: '<div class="sig"><b>Esther Quek</b>Senior Assistant Director, Annual Giving<br>University Advancement Office</div>',
+  quote: '<div class="ph"><span>Student photo</span></div><div class="q">“Your support gave me the peace of mind to focus on my studies and on my family. One day, I hope to do the same for another student.”</div><small>Student Name, Year 2, School of X<br>Recipient of the SG60 Bursary</small>',
+  give: '<div class="mid">Make a gift</div><svg class="qr" viewBox="0 0 29 29"></svg><small>Scan the code or visit<br><b style="color:var(--ntu-blue)">ntu.edu.sg/giving</b></small><small>Give by 28 Feb 2027 for an exclusive NTU Year of the Goat gift.</small><small>250% tax deduction on qualifying donations to NTU Singapore, an approved IPC.</small>',
+};
+const zone = (x, y, w, h, html, cls = '', extra = '') => `<div class="zone ${cls}" style="left:${x + 40}px;top:${y + 40}px;width:${w}px;height:${h}px;${extra}">${html}</div>`;
+const content = (html, band, mirror) => `<div class="clip" style='${maskCSS(band, mirror)}'>${html}</div>`;
+
+/* ================= BUILD ================= */
+const STATES = ['closed', 'half', 'open', 'turn', 'flat'];
+const LABELS = { closed: 'Closed', half: 'Half open', open: 'Open', turn: 'Turn over', flat: 'Die-cut sheet' };
+const CAPS = {
+  closed: 'Die-cut to the outline of 譱. Two doors meet on the centre line, so the whole character shows when closed.',
+  half: 'Each door is hinged on a straight fold down the widest strokes and swings outward.',
+  open: 'Inside: the letter on the left door, the student story in the middle, the gift and QR on the right door.',
+  turn: 'The back panel carries the 善 seal, NTU logo and return address.',
+  flat: 'One sheet, printed flat. Magenta is the die-cut, cyan dashes are the two folds. Nothing passes the fold lines.',
+};
+let STATE = 'closed', P = null, COL = {};
+const q = new URLSearchParams(location.search);
+const L_IN = [HX, FW + 60], R_IN = [-60, HX];  // door inner faces (mirrored local coords)
+
+function panel(key, origin, front, back, edgeBand) {
+  const t = P.thick, N = t > 0 ? 3 : 0;
+  let edges = '';
+  const eSVG = N ? paperSVG(edgeBand, false, COL.edge, false) : '';
+  for (let i = 1; i <= N; i++) edges += `<div class="face edge" style="transform:translateZ(${(-t / 2 + t * i / (N + 1)).toFixed(3)}px)">${eSVG}</div>`;
+  return `<div class="panel" data-key="${key}" style="transform-origin:${origin}">
+    <div class="face" style="transform:translateZ(${t / 2}px)">${front}</div>${edges}
+    <div class="face" style="transform:translateZ(${-t / 2}px) rotateY(180deg)">${back}</div></div>`;
+}
+const crease = (dir, m) => `linear-gradient(${dir}, rgba(16,18,60,.42) ${40 - m}px, rgba(16,18,60,.10) ${58 - m}px, rgba(16,18,60,0) ${120 - m}px)`;
+
+function build() {
+  const p = P, m = p.margin, card = $('card');
+  const SHADE = 'rgb(12,14,48)';
+  // left door, inside face (local coords mirrored: hinge on the right at x = 402 + m)
+  const leftIn = paperSVG(L_IN, true, COL.inside) +
+    content(zone(216, 66, 142, 492, T.letter + T.sig, '', 'justify-content:center;gap:10px'), L_IN, true) +
+    ov('Li', L_IN, true, SHADE) + ov('Lc', L_IN, true, crease('to left', m));
+  // right door, inside face (hinge on the left at x = -m)
+  const rightIn = paperSVG(R_IN, true, COL.inside) +
+    content(zone(44, 66, 146, 492, T.give + '<img class="logo" src="assets/ntu-logo.png" alt="NTU Singapore" style="margin-top:6px">', '', 'justify-content:center;gap:8px'), R_IN, true) +
+    ov('Ri', R_IN, true, SHADE) + ov('Rc', R_IN, true, crease('to right', m));
+  // back panel, inside (centre spread)
+  const centreIn = paperSVG(null, false, COL.inside) +
+    content(zone(56, 70, 290, 486, T.eyebrow + T.hl + '<div class="rule"></div>' + T.quote, 'c', 'justify-content:center;gap:11px'), null, false) +
+    ov('Bl', null, false, crease('to right', m)) + ov('Br', null, false, crease('to left', m));
+  // back panel, outside (seen when turned over)
+  const light = isLight(COL.backCover);
+  const backOut = paperSVG(null, true, COL.backCover) + content(
+    zone(56, 150, 290, 360, `<div class="seal" style="${light ? '' : 'color:#fff'}">善</div><div class="eb" style="${light ? '' : 'color:#fff'}">Lunar New Year 2027</div><img class="logo" src="assets/ntu-logo.png" alt="NTU Singapore" style="background:#fff;padding:7px 10px;border-radius:5px;height:30px"><small style="color:${light ? 'var(--grey-1)' : 'rgba(255,255,255,.8)'}">University Advancement Office<br>50 Nanyang Avenue, Singapore 639798</small>`, 'c', 'gap:12px'), null, true);
+  const doorZ = p.thick + .4;
+  card.innerHTML =
+    panel('back', '201px 289.5px', centreIn, backOut, null) +
+    panel('left', `${-m}px 0px`, coverSVG(p, [-60, HX]) + ov('Lf', [-60, HX], false, SHADE), leftIn, [-60, HX]) +
+    panel('right', `${FW + m}px 0px`, coverSVG(p, [HX, FW + 60]) + ov('Rf', [HX, FW + 60], false, SHADE), rightIn, [HX, FW + 60]);
+  card.dataset.doorZ = doorZ;
+  fillQR();
+  $('states').innerHTML = STATES.map(s => `<button data-s="${s}">${LABELS[s]}</button>`).join('');
+  $('states').querySelectorAll('button').forEach(b => b.onclick = () => { STATE = b.dataset.s; applyState(); });
+}
+
+const angleFor = s => s === 'half' ? P.half : s === 'open' ? P.open : s === 'flat' ? 180 : 0;
+/* 3D corner points of the three panels (card units) for the current state */
+function cardPoints(th, flip) {
+  const m = P.margin, rad = th * Math.PI / 180, c = Math.cos(rad), s = Math.sin(rad), dz = P.thick + .4;
+  const pts = [];
+  for (const y of [-m - 16, FH + m + 6]) {
+    pts.push([-m - 6, y, 0], [FW + m + 6, y, 0]);
+    const w = HX + m;                                     // door width, hinge to centre line
+    pts.push([-m + w * c, y, dz + w * s], [FW + m - w * c, y, dz + w * s]);
+  }
+  return flip ? pts.map(([x, y, z]) => [2 * HX - x, y, -z]) : pts;
+}
+/* project like the browser does: world rotations, scale, then perspective from the scene */
+function projectBox(pts, sc, t, tilt, turn, D, ox, oy) {
+  const a = tilt * Math.PI / 180, b = turn * Math.PI / 180;
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const [px, py, pz] of pts) {
+    let x = sc * (px + t[0]), y = sc * (py + t[1]), z = sc * pz;
+    [x, z] = [x * Math.cos(b) + z * Math.sin(b), -x * Math.sin(b) + z * Math.cos(b)];
+    [y, z] = [y * Math.cos(a) - z * Math.sin(a), y * Math.sin(a) + z * Math.cos(a)];
+    const k = D / (D - z);
+    const X = ox + x * k, Y = oy + y * k;
+    x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y);
+  }
+  return [x0, y0, x1, y1];
+}
+function applyState(instant) {
+  if (instant) document.body.classList.add('instant');
+  const s = STATE, th = angleFor(s), rad = th * Math.PI / 180, sn = Math.sin(rad), cs = Math.cos(rad);
+  const card = $('card'), dz = +card.dataset.doorZ;
+  const set = (k, t) => { const e = card.querySelector(`[data-key="${k}"]`); if (e) e.style.transform = t; };
+  set('back', 'none');
+  set('left', `translateZ(${dz}px) rotateY(${-th}deg)`);
+  set('right', `translateZ(${dz}px) rotateY(${th}deg)`);
+  // light from the upper left: shade each face by how far it has turned away
+  const crs = th >= 179.5 ? .22 : Math.min(1, .22 + .85 * (1 + cs) / 2);
+  const op = { Lf: .30 * sn, Rf: .12 * sn, Li: .20 * sn, Ri: .08 * sn, Lc: crs, Rc: crs, Bl: crs, Br: crs };
+  for (const [k, v] of Object.entries(op)) { const e = card.querySelector(`[data-ov="${k}"]`); if (e) e.style.opacity = v.toFixed(3); }
+  const flip = s === 'turn', flat = s === 'flat';
+  document.body.classList.toggle('showguides', P.guides || flat);
+  card.style.transformOrigin = `${HX}px ${FH / 2}px`;
+  card.style.transform = flip ? 'rotateY(180deg)' : 'none';
+  // fit the projected card (doors included) into the free area, then centre it
+  const nodial = document.body.classList.contains('nodial');
+  const top = 24, bottom = nodial ? 96 : 150;
+  const freeW = innerWidth - (nodial ? 60 : 380), freeH = innerHeight - top - bottom;
+  const ox = freeW / 2 + (nodial ? 30 : 70), oy = top + freeH / 2, D = 2600;
+  document.documentElement.style.setProperty('--cx', ox + 'px');
+  document.documentElement.style.setProperty('--cy', oy + 'px');
+  const tilt = flat ? 0 : VIEW.tilt, turn = flat ? 0 : VIEW.turn;
+  const pts = cardPoints(th, flip);
+  let sc = 1, t = [-HX, -FH / 2];
+  for (let i = 0; i < 6; i++) {
+    let [x0, y0, x1, y1] = projectBox(pts, sc, t, tilt, turn, D, ox, oy);
+    sc *= Math.min(freeW / (x1 - x0), freeH / (y1 - y0));
+    sc = Math.min(sc, 2);
+    [x0, y0, x1, y1] = projectBox(pts, sc, t, tilt, turn, D, ox, oy);
+    t = [t[0] - ((x0 + x1) / 2 - ox) / sc, t[1] - ((y0 + y1) / 2 - oy) / sc];
+  }
+  const Z = 2.5;
+  $('world').style.transform = `rotateX(${tilt}deg) rotateY(${turn}deg) scale3d(${sc / Z}, ${sc / Z}, ${sc / Z}) translate(${t[0] * Z}px, ${t[1] * Z}px)`;
+  $('states').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === STATE)));
+  $('capText').textContent = CAPS[s];
+  if (instant) requestAnimationFrame(() => requestAnimationFrame(() => { if (!q.has('instant')) document.body.classList.remove('instant'); }));
+}
+let VIEW = { tilt: 8, turn: -6 };
+
+function fillQR() {
+  document.querySelectorAll('svg.qr').forEach(qr => {
+    let s = 11; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+    let h = '<rect width="29" height="29" fill="#fff"/>';
+    const f = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7" fill="#181C62"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#181C62"/>`;
+    for (let y = 1; y < 28; y++) for (let x = 1; x < 28; x++) {
+      const inF = (x < 9 && y < 9) || (x > 19 && y < 9) || (x < 9 && y > 19);
+      if (!inF && rnd() > .52) h += `<rect x="${x}" y="${y}" width="1" height="1" fill="#181C62"/>`;
+    }
+    qr.innerHTML = h + f(1, 1) + f(21, 1) + f(1, 21);
+  });
+}
+function isLight(hex) { const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return true; const n = parseInt(m[1], 16); return ((n >> 16) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114) > 170; }
+
+/* ================= DIALKIT ================= */
+const PRESETS = {
+  'Figma gradient': { top: '#D71440', mid: '#9A174B', bottom: '#181C62', strip: '#181C62', paper: '#FFFFFF', inside: '#FBF8F3', edge: '#E7E1D7', backCover: '#181C62', backdrop: '#EFEAE3' },
+  'Red → wine':     { top: '#D71440', mid: '#B83D48', bottom: '#6F2739', strip: '#6F2739', paper: '#FFFFFF', inside: '#FBF8F3', edge: '#E7E1D7', backCover: '#6F2739', backdrop: '#EFEAE3' },
+  'Blue → red':     { top: '#181C62', mid: '#893776', bottom: '#D71440', strip: '#D71440', paper: '#FFFFFF', inside: '#FBF8F3', edge: '#E7E1D7', backCover: '#D71440', backdrop: '#EFEAE3' },
+  'Red → gold':     { top: '#D71440', mid: '#C42E43', bottom: '#B8955A', strip: '#B8955A', paper: '#FBF8F3', inside: '#FBF8F3', edge: '#E3DCCF', backCover: '#D71440', backdrop: '#E5E6E7' },
+  'Flat red':       { top: '#D71440', mid: '#D71440', bottom: '#D71440', strip: '#D71440', paper: '#FFFFFF', inside: '#FBF8F3', edge: '#E7E1D7', backCover: '#D71440', backdrop: '#EFEAE3' },
+  'Flat blue':      { top: '#181C62', mid: '#181C62', bottom: '#181C62', strip: '#181C62', paper: '#FFFFFF', inside: '#FBF8F3', edge: '#E7E1D7', backCover: '#181C62', backdrop: '#EFEAE3' },
+};
+const nodial = q.has('nodial');
+if (nodial) document.body.classList.add('nodial');
+const num = (k, d, lo, hi) => { const v = parseFloat(q.get(k)); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+const DEF = {
+  door: { open: num('angle', 158, 100, 180), half: 52, thickness: 1.2 },
+  shape: { margin: num('margin', 8, 0, 18), corner: 'miter', guides: q.get('guides') === '1' },
+  hooks: { curl: 33.6, slot: 50, thickness: 1 },
+  gradient: { mid: .77, start: 0, end: 474 },
+  colour: { palette: 'Figma gradient', ...PRESETS['Figma gradient'] },
+  view: { tilt: 8, turn: -6 },
+};
+{ const want = q.get('state'); if (STATES.includes(want)) STATE = want; }
+let lastPal = null, lastKey = null;
+
+function render(v) {
+  COL = { ...v.colour };
+  P = { margin: v.shape.margin, corner: v.shape.corner, guides: !!v.shape.guides,
+        open: v.door.open, half: v.door.half, thick: v.door.thickness,
+        hooks: { curl: v.hooks.curl, slot: v.hooks.slot, thick: v.hooks.thickness },
+        grad: { mid: v.gradient.mid, start: v.gradient.start, end: v.gradient.end } };
+  VIEW = { tilt: v.view.tilt, turn: v.view.turn };
+  document.body.style.setProperty('--stage-bg', COL.backdrop);
+  document.documentElement.style.setProperty('--accent-in', isLight(COL.top) ? 'var(--ntu-red)' : COL.top);
+  const key = JSON.stringify([P.margin, P.corner, P.thick, P.hooks, P.grad, COL]);
+  if (key !== lastKey) { lastKey = key; build(); }
+  applyState(true);
+}
+
+if (nodial) {
+  render(DEF);
+} else {
+  DialKit.createDialRoot({ position: 'top-right', theme: 'light' });
+  const kit = DialKit.createDialKit('Concept 5 · Gate Fold 譱', {
+    door: { open: [DEF.door.open, 100, 180, 1], half: [52, 20, 120, 1], thickness: [1.2, 0, 4, 0.1] },
+    shape: {
+      margin: [DEF.shape.margin, 0, 18, 0.5],
+      corner: { type: 'select', options: ['miter', 'round'], default: 'miter' },
+      guides: DEF.shape.guides,
+    },
+    hooks: { curl: [33.6, 0, 60, 0.5], slot: [50, 0, 120, 0.5], thickness: [1, 0.3, 2.5, 0.05], _collapsed: true },
+    gradient: { mid: [0.77, 0.05, 0.95, 0.01], start: [0, -100, 300, 1], end: [474, 200, 600, 1], _collapsed: true },
+    colour: {
+      palette: { type: 'select', options: Object.keys(PRESETS), default: DEF.colour.palette },
+      top: { type: 'color', default: DEF.colour.top },
+      mid: { type: 'color', default: DEF.colour.mid },
+      bottom: { type: 'color', default: DEF.colour.bottom },
+      strip: { type: 'color', default: DEF.colour.strip },
+      paper: { type: 'color', default: DEF.colour.paper },
+      inside: { type: 'color', default: DEF.colour.inside },
+      edge: { type: 'color', default: DEF.colour.edge },
+      backCover: { type: 'color', default: DEF.colour.backCover },
+      backdrop: { type: 'color', default: DEF.colour.backdrop },
+    },
+    view: { tilt: [8, -10, 40, 1], turn: [-6, -45, 45, 1], _collapsed: true },
+  }, { id: 'shan-gate-fold-5' });
+  kit.subscribe(v => {
+    if (v.colour.palette !== lastPal) { const first = lastPal === null; lastPal = v.colour.palette; if (!first) { kit.setValues({ colour: PRESETS[v.colour.palette] }); return; } }
+    render(v);
+  });
+  const up = {};
+  if (q.has('angle')) up.door = { open: DEF.door.open };
+  if (q.has('margin') || q.has('guides')) up.shape = { margin: DEF.shape.margin, guides: DEF.shape.guides };
+  if (Object.keys(up).length) kit.setValues(up);
+}
+addEventListener('resize', () => applyState(true));
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input, select, textarea, [contenteditable]')) return;
+  const i = STATES.indexOf(STATE);
+  if (e.key === 'ArrowRight') { STATE = STATES[Math.min(STATES.length - 1, i + 1)]; applyState(); }
+  if (e.key === 'ArrowLeft') { STATE = STATES[Math.max(0, i - 1)]; applyState(); }
+});
+})();
+</script>
+<script src="assets/nav.js"></script>
+</body>
+</html>

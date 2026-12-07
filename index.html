@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LNY 2027 DM Concepts</title>
+<link rel="stylesheet" href="assets/brand.css">
+<style>
+  body { padding: 48px 24px 80px; }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 24px; }
+  header img { height: 56px; }
+  h1 { margin: 0; font-weight: 900; font-size: 40px; letter-spacing: .01em; text-transform: uppercase; line-height: 1; }
+  h1 span { color: var(--ntu-red); }
+  .sub { margin: 8px 0 0; font-size: 15px; color: var(--grey-1); }
+  #list { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px; margin-top: 32px; }
+  section { margin: 0; }
+  h2 { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--ntu-red); margin: 0 0 4px; font-weight: 700; }
+  h3 { margin: 0 0 4px; font-size: 20px; font-weight: 700; }
+  .line { margin: 0 0 12px; font-size: 13px; line-height: 1.35; color: var(--grey-1); max-width: calc(var(--n) * 232px + (var(--n) - 1) * 12px); min-height: 2.7em; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; }
+  a.card { width: 232px; }
+  a.card { display: block; text-decoration: none; color: inherit; background: var(--paper); border-radius: 16px; overflow: hidden; box-shadow: 0 1px 0 rgba(24,28,98,.06), 0 12px 30px -18px rgba(24,28,98,.35); transition: transform .2s, box-shadow .2s; }
+  a.card:hover { transform: translateY(-3px); box-shadow: 0 1px 0 rgba(24,28,98,.06), 0 18px 40px -18px rgba(24,28,98,.45); }
+  .thumb { width: 100%; aspect-ratio: 16/10; overflow: hidden; background: var(--stage); }
+  .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .meta { padding: 10px 12px 12px; }
+  .meta b { display: block; font-size: 14px; }
+  .meta small { display: block; color: var(--grey-1); font-size: 12px; line-height: 1.35; min-height: 2.7em; }
+  .note { max-width: 760px; margin: 0 0 8px; padding: 20px 24px; background: var(--paper); border-radius: 16px; }
+  .note b { display: block; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--ntu-red); margin-bottom: 8px; }
+  .note p { margin: 0; font-size: 15px; line-height: 1.5; }
+  .note a { color: var(--ntu-red); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Lunar New Year 2027 <span>DM</span></h1>
+      <p class="sub">SG60 Bursary Fund appeal · 5 concepts · 3D mockups, dummy content</p>
+    </div>
+    <img src="assets/ntu-logo.png" alt="NTU Singapore">
+  </header>
+  <div class="note">
+    <b>About concepts 1, 4 and 5</b>
+    <p>These concepts come from <a href="https://www.figma.com/board/b4fxuQ46ySLz2jBshRarBS/SG60-Bursary-Fund-LNY-Card-Inspo?node-id=23-150" target="_blank" rel="noopener">research</a> into how 善 (kindness) was first written. Its ancient form, 譱, places 羊 (goat) above a pair of 言 (words), and the earliest Chinese dictionary defines it with a single word: 吉, good fortune. 2027 is the Year of the Goat, so the card brings the zodiac animal back into the character for kindness, linking the donor's kindness to good fortune for a student.</p>
+  </div>
+  <div id="list"></div>
+</div>
+<script>
+const concepts = [
+  { n: "1", title: "Top Fold 譱", line: "Card die-cut to the character, one fold at the horn tips", items: [
+    ["1-shan-top-fold.html?nodial=1&state=closed", "assets/thumbs/1-top-fold.jpg", "Die-cut card", "Open flat, half open, closed or back · drag to turn"] ]},
+  { n: "2", title: "Three Goats 三羊开泰", line: "The donor, the student and the future", items: [
+    ["2a-three-goats-herd-on-the-hill.html", "assets/thumbs/2a-herd.jpg", "A · Herd on the Hill", "Accordion that opens into one panorama"],
+    ["2b-three-goats-three-doors.html", "assets/thumbs/2b-doors.jpg", "B · Three Doors", "Arched windows, a goat peeking through each"] ]},
+  { n: "3", title: "Kindness 善", line: "There is a goat in every act of kindness", items: [
+    ["3a-kindness-hidden-goat.html", "assets/thumbs/3a-hidden-goat.jpg", "A · Hidden Goat", "Laser-cut 善 cover with a pop-up goat"],
+    ["3b-kindness-grows.html", "assets/thumbs/3b-grows.jpg", "B · Kindness Grows", "Goat horns grow into vines above the edge"] ]},
+  { n: "4", title: "Seal Fold 譱", line: "羊 above 吉吉, die-cut to the character", items: [
+    ["4-shan-seal-fold.html?nodial=1", "assets/thumbs/4-seal-fold.jpg", "Silhouette die-cut", "Front shows 譱 · turn over for the letter"] ]},
+  { n: "5", title: "Gate Fold 譱", line: "Die-cut to the character, two doors open from the middle", items: [
+    ["5-shan-gatefold.html?nodial=1&state=closed", "assets/thumbs/5-gate-closed.jpg", "Closed", "Full character across two doors"],
+    ["5-shan-gatefold.html?nodial=1&state=open", "assets/thumbs/5-gate-open.jpg", "Open", "Doors swing out to the letter and gift panel"] ]},
+];
+const list = document.getElementById("list");
+for (const c of concepts) {
+  const s = document.createElement("section");
+  s.style.setProperty("--n", c.items.length);
+  s.innerHTML = `<h2>Concept ${c.n}</h2><h3>${c.title}</h3><p class="line">${c.line}</p><div class="row"></div>`;
+  const row = s.querySelector(".row");
+  for (const [href, img, name, desc] of c.items) {
+    const a = document.createElement("a");
+    a.className = "card"; a.href = href;
+    a.innerHTML = `<div class="thumb"><img src="${img}" alt="" width="720" height="450"></div><div class="meta"><b>${name}</b><small>${desc}</small></div>`;
+    row.appendChild(a);
+  }
+  list.appendChild(s);
+}
+</script>
+</body>
+</html>

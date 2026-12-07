@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept 4 · Seal Fold 譱</title>
+<link rel="stylesheet" href="assets/brand.css">
+<link rel="stylesheet" href="vendor/dialkit/styles.css">
+<style>
+  html, body { height: 100%; overflow: hidden; }
+  body { background: var(--stage-bg, var(--stage)); transition: background .4s; }
+
+  .stage {
+    position: fixed; inset: 0;
+    display: grid; place-items: center;
+    perspective: 2200px;
+    background: radial-gradient(ellipse at 50% 38%, rgba(255,255,255,.55), rgba(255,255,255,0) 60%);
+  }
+
+  /* World: tilt the card toward the viewer */
+  .world {
+    position: relative;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--tilt, 14deg)) rotateY(var(--turn, -10deg));
+    transition: transform 1.1s cubic-bezier(.2,.75,.2,1);
+  }
+  .card {
+    --pw: min(300px, 40vh);
+    --ph: min(300px, 40vh);
+    position: relative;
+    width: var(--pw); height: calc(var(--ph) * 2);
+    transform-style: preserve-3d;
+    transform: translateY(0) rotateY(var(--flip, 0deg));
+    transition: transform 1.1s cubic-bezier(.2,.75,.2,1);
+  }
+  body.state-closed .card { transform: translateY(calc(var(--ph) * .5)) rotateY(0deg); }
+  body.state-inside  .card { --flip: 180deg; }
+
+  .panel {
+    position: absolute; left: 0; width: var(--pw); height: var(--ph);
+    transform-style: preserve-3d;
+  }
+  .panel.top { top: 0; }
+  .panel.bottom {
+    top: var(--ph);
+    transform-origin: 50% 0;
+    transform: rotateX(0deg);
+    transition: transform 1.1s cubic-bezier(.25,.8,.25,1);
+  }
+  body.state-closed .panel.bottom { transform: translateZ(-1.5px) rotateX(-179.6deg); }
+
+  .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .face > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; display: block; }
+  .face.back { transform: rotateY(180deg); }
+
+  /* paper edge + shadow */
+  /* (shadow is drawn inside the SVG paper filter: CSS filters break 3D backface hiding) */
+
+  /* contact shadow on the table */
+  .floor {
+    position: absolute; left: 50%; top: 50%;
+    width: 420px; height: 160px; margin: 220px 0 0 -210px;
+    background: radial-gradient(ellipse at center, rgba(24,28,98,.20), rgba(24,28,98,0) 65%);
+    filter: blur(6px);
+    transition: opacity .8s, transform 1.1s;
+    pointer-events: none;
+  }
+  body.state-closed .floor { transform: translateY(-140px) scale(.8, .9); }
+
+  /* ---------- Inside content (back faces) ---------- */
+  .content {
+    position: absolute; color: var(--ntu-blue); font-family: var(--font);
+    font-size: 8.2px; line-height: 1.45;
+  }
+  .content.letter { inset: 26px 30px 22px; }
+  .content.letter img { height: 30px; display: block; margin-bottom: 12px; }
+  .content h4 { font-weight: 900; text-transform: uppercase; letter-spacing: .02em; font-size: 17px; line-height: 1.02; margin: 0 0 10px; color: var(--ink-inside, var(--ntu-red)); }
+  .content p { margin: 0 0 6px; }
+  .content .sig b { display: block; font-size: 8.6px; }
+  .content .eyebrow { font-size: 7px; letter-spacing: .18em; text-transform: uppercase; font-weight: 700; color: var(--ink-inside, var(--ntu-red)); margin-bottom: 6px; }
+
+  .content.give { inset: 22px 26px 20px; display: grid; grid-template-columns: 74px 1fr; align-content: start; gap: 9px 12px; }
+  .photo { width: 74px; height: 90px; border-radius: 37px 37px 6px 6px; overflow: hidden; background: var(--blue-light); position: relative; }
+  .photo svg { position: absolute; inset: 0; }
+  .photo span { position: absolute; bottom: 4px; left: 0; right: 0; text-align: center; font-size: 5.5px; letter-spacing: .14em; text-transform: uppercase; color: #fff; opacity: .85; }
+  .quote { font-size: 9px; line-height: 1.35; font-weight: 500; }
+  .quote small { display: block; margin-top: 6px; font-size: 6.8px; font-weight: 400; color: var(--grey-1); }
+  .qrbox { display: flex; gap: 10px; align-items: center; grid-column: 1 / -1; padding-top: 8px; border-top: 1px solid var(--grey-3); }
+  .qrbox svg { width: 54px; height: 54px; flex: none; }
+  .qrbox b { font-weight: 900; text-transform: uppercase; font-size: 12px; color: var(--ink-inside, var(--ntu-red)); display: block; }
+  .fine { grid-column: 1 / -1; font-size: 6.6px; line-height: 1.4; color: var(--grey-1); }
+  .fine b { color: var(--ntu-blue); }
+
+  /* loose letter insert (the die-cut card has no room for the letter) */
+  .insert {
+    position: absolute; top: 50%; left: 50%;
+    width: 300px; height: 420px; margin: -210px 0 0 40px;
+    background: var(--paper); border-radius: 4px;
+    box-shadow: 0 1px 0 rgba(0,0,0,.06), 0 18px 30px -12px rgba(24,28,98,.3);
+    transform: translateX(120px) rotate(4deg); opacity: 0; pointer-events: none;
+    transition: transform .9s cubic-bezier(.2,.75,.2,1), opacity .5s;
+  }
+  .insert { height: auto; padding: 24px 26px 20px; margin-top: -250px; }
+  .insert .content { position: static; }
+  .insert .content.give { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--grey-3); }
+  body.state-inside .insert { transform: translateX(0) rotate(2deg); opacity: 1; }
+  body.state-inside .world { transform: rotateX(var(--tilt,14deg)) rotateY(var(--turn,-10deg)) translateX(-190px); }
+  .back .content { display: none; }
+
+  /* ---------- Caption + state buttons ---------- */
+  .caption { position: fixed; left: 40px; bottom: 36px; max-width: 380px; color: var(--ntu-blue); }
+  .caption .k { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; font-weight: 700; color: var(--ntu-red); }
+  .caption h1 { margin: 6px 0 8px; font-size: 26px; font-weight: 900; text-transform: uppercase; line-height: 1; }
+  .caption p { margin: 0 0 6px; font-size: 13px; line-height: 1.45; }
+  .caption small { font-size: 11.5px; color: var(--grey-1); }
+
+  .states { position: fixed; left: 50%; transform: translateX(-50%); bottom: 32px; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.75); box-shadow: 0 6px 20px -10px rgba(24,28,98,.4); }
+  .states button { all: unset; cursor: pointer; padding: 10px 18px; border-radius: 999px; font: 700 12px/1 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--ntu-blue); }
+  .states button[aria-pressed="true"] { background: var(--ntu-blue); color: #fff; }
+  .states button:focus-visible { outline: 2px solid var(--ntu-red); outline-offset: 2px; }
+</style>
+</head>
+<body class="state-open">
+
+<!-- ===== Shared SVG defs: glyph, paper shape, filters ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Foil gradient -->
+    <linearGradient id="foil" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="220" y2="440">
+      <stop offset="0" stop-color="#8A6A35"/>
+      <stop offset=".22" stop-color="#E3C98E"/>
+      <stop offset=".42" stop-color="#B8955A"/>
+      <stop offset=".6" stop-color="#F1DDAA"/>
+      <stop offset=".8" stop-color="#A9844A"/>
+      <stop offset="1" stop-color="#E3C98E"/>
+    </linearGradient>
+
+    <!-- INK filter: round (blur + threshold) → rugged (displace) → dry brush (holes) → white -->
+    <filter id="inkFx" filterUnits="userSpaceOnUse" x="-40" y="-40" width="300" height="520" color-interpolation-filters="sRGB">
+      <feGaussianBlur id="inkBlur" in="SourceAlpha" stdDeviation="3" result="b"/>
+      <feComponentTransfer in="b" result="round">
+        <feFuncA type="linear" slope="18" intercept="-7.5"/>
+      </feComponentTransfer>
+      <feTurbulence id="inkNoise" type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="7" result="n"/>
+      <feDisplacementMap id="inkDisp" in="round" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" result="rug"/>
+      <feTurbulence id="dryNoise" type="fractalNoise" baseFrequency="0.9 0.08" numOctaves="2" seed="3" result="dn"/>
+      <feColorMatrix in="dn" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="dnA"/>
+      <feComponentTransfer in="dnA" result="holes">
+        <feFuncA id="dryFunc" type="linear" slope="30" intercept="-30"/>
+      </feComponentTransfer>
+      <feComposite in="rug" in2="holes" operator="out" result="ink"/>
+      <feFlood flood-color="#fff"/>
+      <feComposite in2="ink" operator="in"/>
+    </filter>
+
+    <!-- PAPER filter: just rounding (die-cuts stay clean) -->
+    <filter id="paperFx" filterUnits="userSpaceOnUse" x="-40" y="-40" width="300" height="520" color-interpolation-filters="sRGB">
+      <feGaussianBlur id="paperBlur" in="SourceAlpha" stdDeviation="4" result="b"/>
+      <feComponentTransfer in="b" result="round">
+        <feFuncA type="linear" slope="20" intercept="-9"/>
+      </feComponentTransfer>
+      <feFlood id="paperFlood" flood-color="#FBF8F3"/>
+      <feComposite in2="round" operator="in" result="paper"/>
+      <feGaussianBlur in="round" stdDeviation="5" result="sb"/>
+      <feOffset in="sb" dy="5" result="so"/>
+      <feFlood flood-color="#181C62" flood-opacity=".16"/>
+      <feComposite in2="so" operator="in" result="shadow"/>
+      <feMerge><feMergeNode in="shadow"/><feMergeNode in="paper"/></feMerge>
+    </filter>
+
+    <!-- The ancient 譱: 羊 on top (stem drops through the fold), two 吉 below -->
+    <g id="glyph" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round">
+      <!-- paths built in JS (fitted to the page by the "fill" dials) -->
+    </g>
+
+    <!-- Paper shape: one solid die-cut silhouette, rasterised in JS from the glyph outline -->
+    <g id="paperShape">
+      <image id="paperImg" x="-40" y="-40" width="300" height="520" preserveAspectRatio="none"/>
+    </g>
+
+    <!-- Ink mask -->
+    <mask id="inkMask" maskUnits="userSpaceOnUse" x="-40" y="-40" width="300" height="520">
+      <use id="inkUse" href="#glyph" stroke-width="11" filter="url(#inkFx)"/>
+    </mask>
+  </defs>
+</svg>
+
+<div class="stage">
+  <div class="floor"></div>
+  <div class="world">
+    <div class="card" id="card">
+      <!-- TOP PANEL: 羊 -->
+      <div class="panel top">
+        <div class="face front">
+          <svg viewBox="0 0 220 220" preserveAspectRatio="none">
+            <use href="#paperShape" filter="url(#paperFx)"/>
+            <rect class="ink" x="-40" y="-40" width="300" height="520" mask="url(#inkMask)"/>
+          </svg>
+        </div>
+        <div class="face back">
+          <svg viewBox="0 0 220 220" preserveAspectRatio="none">
+            <use href="#paperShape" filter="url(#paperFx)" class="insideShape"/>
+          </svg>
+          <div class="content letter">
+            <img src="assets/ntu-logo.png" alt="NTU Singapore">
+            <h4>Kindness, written in an older hand</h4>
+            <p>Dear Alumni,</p>
+            <p>As we welcome the Year of the Goat, a season of kindness, togetherness and fresh starts, we invite you to open a door for an NTU student. Qualifying donations to NTU are eligible for a 250% tax deduction.</p>
+            <p>As a token of our thanks, you will receive an exclusive NTU Lunar New Year gift when you give a minimum of S$5. Wishing you good health and prosperity in the new year.</p>
+            <div class="sig"><b>Esther Quek</b>Senior Assistant Director, Annual Giving · University Advancement Office</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM PANEL: 吉 吉 -->
+      <div class="panel bottom">
+        <div class="face front">
+          <svg viewBox="0 220 220 220" preserveAspectRatio="none">
+            <use href="#paperShape" filter="url(#paperFx)"/>
+            <rect class="ink" x="-40" y="-40" width="300" height="520" mask="url(#inkMask)"/>
+          </svg>
+        </div>
+        <div class="face back">
+          <svg viewBox="0 220 220 220" preserveAspectRatio="none">
+            <use href="#paperShape" filter="url(#paperFx)" class="insideShape"/>
+          </svg>
+          <div class="content give" data-give></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loose letter insert -->
+  <div class="insert" aria-hidden="true">
+    <div class="content letter" data-letter-copy></div>
+    <div class="content give" data-give></div>
+  </div>
+</div>
+
+<div class="caption">
+  <div class="k">Concept 4 · Seal Fold 譱</div>
+  <h1>Seal Fold</h1>
+  <p>The card is cut to the shape of 譱, the ancient form of 善 (kindness): the goat 羊 above a pair of forms drawn here as 吉, good fortune. Turn it over for the letter.</p>
+  <small>Card die-cut to the character outline · loose letter insert · horizontal fold</small>
+</div>
+
+<div class="states" role="group" aria-label="Card state">
+  <button data-state="open" aria-pressed="true">Front 譱</button>
+  <button data-state="inside" aria-pressed="false">Turn over</button>
+</div>
+
+<template id="giveTpl">
+  <div class="photo">
+    <svg viewBox="0 0 92 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="92" height="112" fill="var(--blue-light)"/>
+      <circle cx="46" cy="46" r="19" fill="var(--blue-mid)"/>
+      <path d="M10 112 C14 80 30 70 46 70 C62 70 78 80 82 112 Z" fill="var(--blue-mid)"/>
+      <circle cx="74" cy="22" r="26" fill="var(--ntu-red)" opacity=".55"/>
+    </svg>
+    <span>Student photo</span>
+  </div>
+  <div class="quote">
+    <div class="eyebrow">A student's story</div>
+    “Your support gave me the peace of mind to focus on my studies and on my family. One day, I hope to do the same for another student.”
+    <small><b>Student Name</b> · Year 2, School of X · Recipient of the SG60 Bursary</small>
+  </div>
+  <div class="qrbox">
+    <svg viewBox="0 0 29 29" shape-rendering="crispEdges" class="qr" aria-label="QR code placeholder"></svg>
+    <div><b>Scan to give</b>ntu.edu.sg/giving<br>Give by 28 Feb 2027 and receive an exclusive NTU Year of the Goat gift.</div>
+  </div>
+  <div class="fine"><b>250% tax deduction.</b> The Singapore Government extends a 250% tax deduction on qualifying donations made to NTU Singapore, an approved Institution of a Public Character (IPC), in support of education. Interested in establishing a named fund? Contact <b>Jonathan Goh</b> at jonathan.goh@ntu.edu.sg.</div>
+</template>
+
+<script src="vendor/dialkit/browser.global.js"></script>
+<script>
+(() => {
+  /* ---------- content fill ---------- */
+  const tpl = document.getElementById('giveTpl');
+  document.querySelectorAll('[data-give]').forEach(el => el.appendChild(tpl.content.cloneNode(true)));
+  document.querySelector('[data-letter-copy]').innerHTML = document.querySelector('.content.letter').innerHTML;
+
+  // placeholder QR
+  let s = 11; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  document.querySelectorAll('svg.qr').forEach(q => {
+    let h = '<rect width="29" height="29" fill="#fff"/>';
+    const finder = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7" fill="#181C62"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#181C62"/>`;
+    s = 11;
+    for (let y = 1; y < 28; y++) for (let x = 1; x < 28; x++) {
+      const inF = (x < 9 && y < 9) || (x > 19 && y < 9) || (x < 9 && y > 19);
+      if (!inF && rnd() > .52) h += `<rect x="${x}" y="${y}" width="1" height="1" fill="#181C62"/>`;
+    }
+    q.innerHTML = h + finder(1,1) + finder(21,1) + finder(1,21);
+  });
+
+  /* ---------- horn variants ---------- */
+  const HORNS = {
+    'Curled (bronze)':
+      '<path d="M110 96 C104 74 92 54 74 44 C56 34 38 42 40 58 C42 72 60 72 62 60"/>' +
+      '<path d="M110 96 C116 74 128 54 146 44 C164 34 182 42 180 58 C178 72 160 72 158 60"/>',
+    'Straight V (oracle)':
+      '<path d="M110 100 L66 36"/><path d="M110 100 L154 36"/>' +
+      '<path d="M66 36 L52 52"/><path d="M154 36 L168 52"/>',
+    'Ram (wide)':
+      '<path d="M110 98 C96 92 70 84 52 66 C38 52 44 32 62 34 C78 36 80 56 66 60"/>' +
+      '<path d="M110 98 C124 92 150 84 168 66 C182 52 176 32 158 34 C142 36 140 56 154 60"/>',
+  };
+
+  /* ---------- colour presets (NTU) ---------- */
+  const PRESETS = {
+    'Red on paper':   { paper: '#FBF8F3', ink: '#D71440', inside: '#FBF8F3', stage: '#EFEAE3', foil: false },
+    'Gold on red':    { paper: '#D71440', ink: '#B8955A', inside: '#FBF8F3', stage: '#EFEAE3', foil: true },
+    'Gold on blue':   { paper: '#181C62', ink: '#B8955A', inside: '#FBF8F3', stage: '#E5E6E7', foil: true },
+    'Paper on red':   { paper: '#D71440', ink: '#FBF8F3', inside: '#FBF8F3', stage: '#EFEAE3', foil: false },
+    'Blue on paper':  { paper: '#FBF8F3', ink: '#181C62', inside: '#FBF8F3', stage: '#EFEAE3', foil: false },
+    'Red on blue':    { paper: '#181C62', ink: '#D71440', inside: '#FBF8F3', stage: '#E5E6E7', foil: false },
+    'Wine on paper':  { paper: '#FBF8F3', ink: '#6F2739', inside: '#FBF8F3', stage: '#EFEAE3', foil: false },
+  };
+
+  /* ---------- glyph geometry + fit-to-page ---------- */
+  const BARS = ['M58 122 Q110 116 162 122', 'M66 151 Q110 147 154 151', 'M48 182 Q110 176 172 182'];
+  const JI = ['M27 244 Q55 240 83 244', 'M55 226 L55 278', 'M39 278 L71 278', 'M25 300 L85 300 L85 352 Q85 380 62 380 L48 380 Q25 380 25 352 Z'];
+  const mapD = (d, f) => { let i = 0, x = 0; return d.replace(/-?\d*\.?\d+/g, n => { if (i++ % 2 === 0) { x = +n; return '\u0000'; } const [X, Y] = f(x, +n); return X.toFixed(2) + ' ' + Y.toFixed(2); }).replace(/\u0000 /g, ''); };
+  const hornPaths = h => [...HORNS[h].matchAll(/d="([^"]+)"/g)].map(m => m[1]);
+  // offscreen svg to measure real curve bounds
+  const meas = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  meas.setAttribute('style', 'position:absolute;left:-9999px;top:0;width:10px;height:10px;visibility:hidden');
+  document.body.appendChild(meas);
+  const bboxOf = ds => { meas.innerHTML = ds.map(d => `<path d="${d}"/>`).join(''); const bb = meas.getBBox(); return bb; };
+  function fitter(bb, box, mode) {
+    if (mode === 'Natural') return (x, y) => [x, y];
+    let sx = (box.x1 - box.x0) / bb.width, sy = (box.y1 - box.y0) / bb.height;
+    if (mode === 'Fill · keep shape') sx = sy = Math.min(sx, sy);
+    const cx = (box.x0 + box.x1) / 2, cy = (box.y0 + box.y1) / 2, bx = bb.x + bb.width / 2, by = bb.y + bb.height / 2;
+    return (x, y) => [cx + (x - bx) * sx, cy + (y - by) * sy];
+  }
+  // smallest centre-to-centre distance between strokes that should not touch
+  function minGap(ds) {
+    meas.innerHTML = ds.map(d => `<path d="${d}"/>`).join('');
+    const pts = [...meas.querySelectorAll('path')].map(p => {
+      const L = p.getTotalLength(), n = Math.max(2, Math.ceil(L / 1.5)), a = [];
+      for (let k = 0; k <= n; k++) { const q = p.getPointAtLength(L * k / n); a.push([q.x, q.y, L * k / n]); }
+      a.L = L; a.closed = /z\s*$/i.test(p.getAttribute('d'));
+      return a;
+    });
+    let best = Infinity;
+    for (let i = 0; i < pts.length; i++) for (let j = i; j < pts.length; j++) {
+      let m = Infinity;
+      for (const a of pts[i]) for (const b of pts[j]) {
+        if (i === j) { let as = Math.abs(a[2] - b[2]); if (pts[i].closed) as = Math.min(as, pts[i].L - as); if (as < 45) continue; } // same stroke: only far-apart parts (curls, 口 sides)
+        const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        if (d < m) m = d;
+      }
+      if (i !== j && m < 1.5) continue; // these strokes are joined (e.g. bar crossing the stem)
+      if (m < best) best = m;
+    }
+    return best;
+  }
+  function buildGlyph(horns, mode, inset) {
+    const top = [...hornPaths(horns), ...BARS];
+    const bot = [...JI, ...JI.map(d => mapD(d, (x, y) => [220 - x, y]))];
+    const i = Math.min(inset, 90);
+    const fTop = fitter(bboxOf(top), { x0: i, x1: 220 - i, y0: i, y1: 220 - i }, mode);
+    const fBot = fitter(bboxOf(bot), { x0: i, x1: 220 - i, y0: 220 + i, y1: 440 - i }, mode);
+    const [sx, sy] = fTop(110, 92), [, ey] = fBot(110, 266);
+    const paths = [...top.map(d => mapD(d, fTop)), ...bot.map(d => mapD(d, fBot)), `M${sx.toFixed(2)} ${sy.toFixed(2)} L${sx.toFixed(2)} ${ey.toFixed(2)}`];
+    $('glyph').innerHTML = paths.map(d => `<path d="${d}"/>`).join('');
+    return { paths, gap: minGap(paths) };
+  }
+
+  /* ---------- die-cut: one solid silhouette ----------
+     Strokes are rasterised, grown by the margin, closed (so no notch or gap between strokes
+     survives), every enclosed hole (the 口 boxes) is filled, and the result is the paper shape. */
+  const PAD = 40, SC = 3, CW = (220 + 2 * PAD) * SC, CH = (440 + 2 * PAD) * SC;
+  const cut = document.createElement('canvas'); cut.width = CW; cut.height = CH;
+  const cutCtx = cut.getContext('2d', { willReadFrequently: true });
+  const dtBuf = new Float32Array(CW * CH), dtV = new Int32Array(Math.max(CW, CH)), dtZ = new Float32Array(Math.max(CW, CH) + 1), dtF = new Float32Array(Math.max(CW, CH));
+  // squared distance to the nearest set pixel (Felzenszwalb), written into dtBuf
+  function edt(feature) {
+    const INF = 1e12;
+    for (let i = 0; i < CW * CH; i++) dtBuf[i] = feature[i] ? 0 : INF;
+    const pass = (n, get, set) => {
+      for (let i = 0; i < n; i++) dtF[i] = get(i);
+      let k = 0; dtV[0] = 0; dtZ[0] = -INF; dtZ[1] = INF;
+      for (let q = 1; q < n; q++) {
+        let sx;
+        while (true) { const v = dtV[k]; sx = ((dtF[q] + q * q) - (dtF[v] + v * v)) / (2 * q - 2 * v); if (sx <= dtZ[k] && k > 0) k--; else break; }
+        k++; dtV[k] = q; dtZ[k] = sx; dtZ[k + 1] = INF;
+      }
+      k = 0;
+      for (let q = 0; q < n; q++) { while (dtZ[k + 1] < q) k++; const v = dtV[k]; set(q, (q - v) * (q - v) + dtF[v]); }
+    };
+    for (let x = 0; x < CW; x++) pass(CH, y => dtBuf[y * CW + x], (y, d) => { dtBuf[y * CW + x] = d; });
+    for (let y = 0; y < CH; y++) pass(CW, x => dtBuf[y * CW + x], (x, d) => { dtBuf[y * CW + x] = d; });
+  }
+  function buildCut(paths, weight, ends, grow, close) {
+    cutCtx.clearRect(0, 0, CW, CH);
+    cutCtx.setTransform(SC, 0, 0, SC, PAD * SC, PAD * SC);
+    cutCtx.lineWidth = weight; cutCtx.lineCap = ends; cutCtx.lineJoin = ends === 'round' ? 'round' : 'miter'; cutCtx.strokeStyle = '#000';
+    paths.forEach(d => cutCtx.stroke(new Path2D(d)));
+    const src = cutCtx.getImageData(0, 0, CW, CH), px = src.data, N = CW * CH;
+    const feat = new Uint8Array(N);
+    for (let i = 0; i < N; i++) feat[i] = px[i * 4 + 3] > 127 ? 1 : 0;
+    // grow by margin + closing radius
+    edt(feat);
+    const rg = (grow + close) * SC, rg2 = rg * rg;
+    const solid = new Uint8Array(N);
+    for (let i = 0; i < N; i++) solid[i] = dtBuf[i] <= rg2 ? 1 : 0;
+    // fill every hole: whatever the outside cannot reach is solid
+    const out = new Uint8Array(N), stack = [0]; out[0] = 1;
+    while (stack.length) {
+      const i = stack.pop(), x = i % CW, y = (i / CW) | 0;
+      if (x > 0 && !solid[i - 1] && !out[i - 1]) { out[i - 1] = 1; stack.push(i - 1); }
+      if (x < CW - 1 && !solid[i + 1] && !out[i + 1]) { out[i + 1] = 1; stack.push(i + 1); }
+      if (y > 0 && !solid[i - CW] && !out[i - CW]) { out[i - CW] = 1; stack.push(i - CW); }
+      if (y < CH - 1 && !solid[i + CW] && !out[i + CW]) { out[i + CW] = 1; stack.push(i + CW); }
+    }
+    // shrink back by the closing radius
+    for (let i = 0; i < N; i++) feat[i] = out[i];
+    edt(feat);
+    const rc2 = (close * SC) * (close * SC);
+    for (let i = 0; i < N; i++) { px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = 0; px[i * 4 + 3] = dtBuf[i] > rc2 ? 255 : 0; }
+    cutCtx.setTransform(1, 0, 0, 1, 0, 0);
+    cutCtx.putImageData(src, 0, 0);
+    $('paperImg').setAttribute('href', cut.toDataURL());
+  }
+
+  /* ---------- DialKit ---------- */
+  const root = DialKit.createDialRoot({ position: 'top-right', theme: 'light' });
+
+  const kit = DialKit.createDialKit('Concept 4 · Seal Fold 譱', {
+    horns: { type: 'select', options: Object.keys(HORNS), default: 'Curled (bronze)' },
+    fill: {
+      fit: { type: 'select', options: ['Fill · stretch', 'Fill · keep shape', 'Natural'], default: 'Fill · stretch' },
+      whiteMargin: [6, 0, 30, 0.5],
+    },
+    type: {
+      weight: [15, 4, 30, 0.5],
+      roundness: [3, 0, 10, 0.1],
+      rugged: [4, 0, 16, 0.1],
+      grain: [0.05, 0.01, 0.25, 0.005],
+      dryBrush: [0, 0, 1, 0.01],
+      noiseSeed: [7, 1, 60, 1],
+      ends: { type: 'select', options: ['round', 'butt', 'square'], default: 'round' },
+    },
+    dieCut: {
+      margin: [10, 0, 30, 0.5],
+      fillGaps: [34, 0, 60, 0.5],
+      cornerRound: [4, 0, 14, 0.1],
+    },
+    colour: {
+      palette: { type: 'select', options: Object.keys(PRESETS), default: 'Red on paper' },
+      paper: { type: 'color', default: '#FBF8F3' },
+      ink: { type: 'color', default: '#D71440' },
+      goldFoil: false,
+      inside: { type: 'color', default: '#FBF8F3' },
+      backdrop: { type: 'color', default: '#EFEAE3' },
+    },
+    view: {
+      tilt: [14, -10, 40, 1],
+      turn: [-10, -45, 45, 1],
+      _collapsed: true,
+    },
+  }, { id: 'shan-seal-fold' });
+
+  const $ = id => document.getElementById(id);
+  let lastPalette = null;
+
+  kit.subscribe(v => {
+    // palette preset → push its colours once when it changes
+    if (v.colour.palette !== lastPalette) {
+      const first = lastPalette === null;
+      lastPalette = v.colour.palette;
+      if (!first) {
+        const p = PRESETS[v.colour.palette];
+        kit.setValues({ colour: { paper: p.paper, ink: p.ink, inside: p.inside, backdrop: p.stage, goldFoil: p.foil } });
+        return; // subscribe fires again with new values
+      }
+    }
+
+    // glyph, fitted to the page
+    const extra = v.dieCut.margin;
+    // weight is capped so the gaps between strokes never close
+    const clear = 2 + v.type.rugged + v.type.roundness * 0.5;
+    const inset = w => v.fill.whiteMargin + w / 2 + v.type.rugged / 2 + extra;
+    let w = v.type.weight, fit = buildGlyph(v.horns, v.fill.fit, inset(w));
+    for (let k = 0; k < 4 && w > fit.gap - clear; k++) {
+      w = Math.max(4, Math.floor((fit.gap - clear) * 2) / 2);
+      fit = buildGlyph(v.horns, v.fill.fit, inset(w));
+    }
+    if (w < v.type.weight) { kit.setValues({ type: { weight: w } }); return; }
+    const g = $('glyph');
+    $('inkUse').setAttribute('stroke-width', v.type.weight);
+    g.setAttribute('stroke-linecap', v.type.ends);
+    g.setAttribute('stroke-linejoin', v.type.ends === 'round' ? 'round' : 'miter');
+
+    // ink filter
+    $('inkBlur').setAttribute('stdDeviation', Math.max(0.01, v.type.roundness));
+    $('inkDisp').setAttribute('scale', v.type.rugged);
+    $('inkNoise').setAttribute('baseFrequency', v.type.grain);
+    $('inkNoise').setAttribute('seed', v.type.noiseSeed);
+    // dry brush: amount 0 → no holes; 1 → many streaks
+    const a = v.type.dryBrush;
+    $('dryFunc').setAttribute('slope', 30);
+    $('dryFunc').setAttribute('intercept', (-30 * (0.75 - a * 0.32)).toFixed(2));
+    if (a === 0) $('dryFunc').setAttribute('intercept', -60);
+
+    // die-cut paper: one solid shape around the character
+    buildCut(fit.paths, v.type.weight, v.type.ends, v.dieCut.margin + v.type.rugged / 2, v.dieCut.fillGaps);
+    $('paperBlur').setAttribute('stdDeviation', Math.max(0.01, v.dieCut.cornerRound));
+
+    // colours
+    $('paperFlood').setAttribute('flood-color', v.colour.paper);
+    document.querySelectorAll('.face.front rect.ink').forEach(r => {
+      r.setAttribute('fill', v.colour.goldFoil ? 'url(#foil)' : v.colour.ink);
+    });
+    document.body.style.setProperty('--stage-bg', v.colour.backdrop);
+    document.documentElement.style.setProperty('--ink-inside', v.colour.goldFoil ? '#8A6A35' : (isLight(v.colour.ink) ? '#D71440' : v.colour.ink));
+    document.querySelectorAll('.insideShape').forEach(u => u.style.filter = 'url(#paperFxInside)');
+    setInsideColour(v.colour.inside);
+
+    // view
+    document.documentElement.style.setProperty('--tilt', v.view.tilt + 'deg');
+    document.documentElement.style.setProperty('--turn', v.view.turn + 'deg');
+  });
+
+  /* inside paper uses a cloned filter with its own flood colour */
+  function setInsideColour(c) {
+    let f = document.getElementById('paperFxInside');
+    if (!f) {
+      f = document.getElementById('paperFx').cloneNode(true);
+      f.id = 'paperFxInside';
+      f.querySelector('feGaussianBlur').id = 'paperBlurInside';
+      f.querySelector('feFlood').id = 'paperFloodInside';
+      document.getElementById('paperFx').after(f);
+    }
+    f.querySelector('feFlood').setAttribute('flood-color', c);
+    f.querySelector('feGaussianBlur').setAttribute('stdDeviation', document.getElementById('paperBlur').getAttribute('stdDeviation'));
+  }
+  function isLight(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return false;
+    const n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    return (r * .299 + g * .587 + b * .114) > 170;
+  }
+
+  /* ---------- states ---------- */
+  const btns = document.querySelectorAll('.states button');
+  function setState(st) {
+    if (st !== 'inside') st = 'open';
+    document.body.classList.remove('state-closed', 'state-open', 'state-inside');
+    document.body.classList.add('state-' + st);
+    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === st)));
+  }
+  btns.forEach(b => b.addEventListener('click', () => setState(b.dataset.state)));
+  document.getElementById('card').addEventListener('click', () => {
+    setState(document.body.classList.contains('state-open') ? 'inside' : 'open');
+  });
+
+  // URL overrides for screenshots: ?state=open&palette=Gold%20on%20red
+  const q = new URLSearchParams(location.search);
+  if (q.get('instant')) { const st = document.createElement('style'); st.textContent = '*{transition:none!important}'; document.head.appendChild(st); }
+  if (q.get('state')) setState(q.get('state'));
+  if (q.get('horns')) kit.setValues({ horns: q.get('horns') });
+  if (q.get('fit') || q.get('margin')) kit.setValues({ fill: { ...(q.get('fit') ? { fit: q.get('fit') } : {}), ...(q.get('margin') ? { whiteMargin: +q.get('margin') } : {}) } });
+  if (q.get('palette')) kit.setValues({ colour: { palette: q.get('palette') } });
+  if (q.get('weight')) kit.setValues({ type: { weight: +q.get('weight') } });
+  if (q.get('dmargin')) kit.setValues({ dieCut: { margin: +q.get('dmargin') } });
+  if (q.get('fillgaps')) kit.setValues({ dieCut: { fillGaps: +q.get('fillgaps') } });
+  if (q.get('nodial')) root.destroy();
+})();
+</script>
+<script src="assets/nav.js"></script>
+</body>
+</html>

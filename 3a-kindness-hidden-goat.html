@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3A · Kindness 善 · The Hidden Goat</title>
+<link rel="stylesheet" href="assets/brand.css">
+<style>
+  :root { --S: 440px; --Z: 1.16; --ease: cubic-bezier(.65,.02,.23,1); --dur: 1.6s; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    background:
+      radial-gradient(120% 90% at 50% 38%, var(--paper) 0%, var(--stage) 58%, var(--stage) 100%);
+  }
+  .board { position: absolute; left: 50%; top: 50%; width: 1600px; height: 1000px;
+    transform: translate(-50%,-50%) scale(var(--fit,1)); }
+
+  /* ---------- caption ---------- */
+  .cap { position: absolute; left: 64px; bottom: 56px; width: 360px; color: var(--ntu-blue); }
+  .cap .kicker { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--grey-1); font-weight: 500; }
+  .cap h1 { margin: 8px 0 6px; font-size: 26px; font-weight: 900; letter-spacing: .01em; text-transform: uppercase; line-height: 1; }
+  .cap h1 .cn { font-family: var(--font-cn); font-weight: 600; color: var(--ntu-red); margin-left: 4px; }
+  .cap p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--ntu-blue); opacity: .8; }
+  .cap .spec { margin-top: 10px; font-size: 11px; letter-spacing: .06em; color: var(--grey-1); }
+  .cap .rule { width: 36px; height: 3px; background: var(--ntu-red); margin-bottom: 14px; }
+
+  .ctrl { position: absolute; right: 64px; bottom: 60px; display: flex; gap: 0; border-radius: 999px;
+    background: var(--paper); box-shadow: 0 1px 0 rgba(24,28,98,.06), 0 8px 24px -12px rgba(24,28,98,.35); padding: 4px; }
+  .ctrl button { font: 500 12px/1 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--ntu-blue);
+    background: none; border: 0; padding: 11px 18px; border-radius: 999px; cursor: pointer; transition: background .3s, color .3s; }
+  .ctrl button[aria-pressed="true"] { background: var(--ntu-blue); color: var(--paper); }
+  .ctrl button:focus-visible { outline: 2px solid var(--ntu-red); outline-offset: 2px; }
+
+  /* ---------- 3D scene ---------- */
+  .scene { position: absolute; left: 0; top: 0; width: 1600px; height: 1000px; perspective: 2300px; perspective-origin: 50% 28%; }
+  .card { position: absolute; left: calc(50% - var(--S)/2); top: calc(46% - var(--S)/2); width: var(--S); height: var(--S);
+    transform-style: preserve-3d; transition: transform var(--dur) var(--ease); }
+  .panel { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 0 50%; transition: transform var(--dur) var(--ease); }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+  .face > svg.full { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  .cover { transform: translateZ(3.4px) rotateY(0deg); }
+  .cover .front { transform: translateZ(1.4px); }
+  .cover .inl { transform: rotateY(180deg) translateZ(1.4px); background: linear-gradient(270deg, rgba(24,28,98,.08), rgba(24,28,98,0) 6%), var(--paper); overflow: visible; transform-style: preserve-3d; }
+  .base .inr { transform: translateZ(.7px); background: linear-gradient(90deg, rgba(24,28,98,.10), rgba(24,28,98,0) 7%), var(--paper); }
+  .base .outb { transform: rotateY(180deg) translateZ(.7px); background: var(--paper); }
+  .edge { position: absolute; backface-visibility: visible; }
+  .cover .edge.r { top: 0; right: -1.4px; width: 2.8px; height: 100%; transform: rotateY(90deg); background: linear-gradient(var(--red-brick), var(--red-wine)); }
+  .cover .edge.t { left: 0; top: -1.4px; height: 2.8px; width: 100%; transform: rotateX(90deg); background: var(--red-2); }
+  .base .edge.r  { top: 0; right: -.7px; width: 1.4px; height: 100%; transform: rotateY(90deg); background: var(--grey-2); }
+  .base .edge.t  { left: 0; top: -.7px; height: 1.4px; width: 100%; transform: rotateX(90deg); background: var(--grey-3); }
+
+  /* table shadows */
+  .shadow { position: absolute; pointer-events: none; transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease); }
+  .sh-stand { left: calc(50% - 360px); top: calc(46% + 222px); width: 700px; height: 70px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(24,28,98,.30), rgba(24,28,98,.12) 55%, rgba(24,28,98,0)); filter: blur(6px); }
+  .face-shadow { position: absolute; inset: 0; transform: translateZ(-2px); background: rgba(24,28,98,.34); filter: blur(22px);
+    opacity: 0; transition: opacity var(--dur) var(--ease); }
+
+  /* pop-up goat */
+  .pop { position: absolute; left: 214px; top: 198px; width: 212px; height: 184px; transform-origin: 50% 100%;
+    transform: translateZ(.6px) rotateX(0deg); transition: transform 1.1s var(--ease) .0s; backface-visibility: hidden; }
+  .pop svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .pop-sh { position: absolute; left: 236px; top: 352px; width: 186px; height: 34px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(24,28,98,.38), rgba(24,28,98,0)); opacity: 0; transition: opacity .9s var(--ease); }
+
+  /* ---------- states ---------- */
+  [data-state="closed"] .card { transform: translateX(-60px) translateY(-14px) scale3d(var(--Z),var(--Z),var(--Z)) rotateX(4deg) rotateY(-12deg); }
+  [data-state="closed"] .cover { transform: translateZ(3.4px) rotateY(-20deg); }
+  [data-state="open"] .card { transform: translateX(calc(var(--S)/2)) translateY(10px) scale3d(1.18,1.18,1.18) rotateX(38deg) rotateZ(0deg); }
+  [data-state="open"] .cover { transform: translateZ(3.4px) rotateY(-179.4deg); }
+  [data-state="open"] .pop { transform: translateZ(.6px) rotateX(-68deg); transition-delay: .65s; }
+  [data-state="open"] .pop-sh { opacity: 1; transition-delay: .9s; }
+  [data-state="open"] .face-shadow { opacity: 1; }
+  [data-state="open"] .sh-stand { opacity: 0; transform: scale(1.3); }
+  [data-state="back"] .card { transform: translateX(30px) translateY(-14px) scale3d(var(--Z),var(--Z),var(--Z)) rotateX(4deg) rotateY(-198deg); }
+  [data-state="back"] .cover { transform: translateZ(3.4px) rotateY(-10deg); }
+
+  /* ---------- printed type ---------- */
+  .preload, .preload * { transition: none !important; }
+  .pt { position: absolute; color: var(--ntu-blue); }
+  .lbl { font-size: 7.5px; letter-spacing: .2em; text-transform: uppercase; font-weight: 700; color: var(--ntu-red); }
+  .quote { font-size: 13.5px; line-height: 1.32; font-weight: 500; color: var(--ntu-blue); }
+  .attr { font-size: 7.6px; line-height: 1.45; letter-spacing: .04em; color: var(--blue-mid); }
+  .body { font-size: 8.6px; line-height: 1.5; color: var(--ntu-blue); }
+  .body p { margin: 0 0 6px; }
+  .hl { font-weight: 900; text-transform: uppercase; line-height: .95; letter-spacing: .005em; }
+  .fine { font-size: 6.6px; line-height: 1.45; color: var(--grey-1); }
+  .cn { font-family: var(--font-cn); }
+  .foil { background: var(--gold-foil); -webkit-background-clip: text; background-clip: text; color: transparent; }
+</style>
+</head>
+<body data-state="closed" class="preload">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="foil" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" style="stop-color:var(--gold-dark)"/><stop offset=".28" style="stop-color:var(--gold-light)"/>
+      <stop offset=".5" style="stop-color:var(--gold)"/><stop offset=".7" stop-color="#F1DDAA"/><stop offset="1" style="stop-color:var(--gold-dark)"/>
+    </linearGradient>
+    <linearGradient id="gfoil" gradientUnits="userSpaceOnUse" x1="40" y1="20" x2="290" y2="250">
+      <stop offset="0" style="stop-color:var(--gold-dark)"/><stop offset=".28" style="stop-color:var(--gold-light)"/>
+      <stop offset=".5" style="stop-color:var(--gold)"/><stop offset=".7" stop-color="#F1DDAA"/><stop offset="1" style="stop-color:var(--gold-dark)"/>
+    </linearGradient>
+    <!-- The goat. Colours come from CSS custom properties on the <svg> that uses it. -->
+    <symbol id="goat" viewBox="0 0 300 260">
+      <path d="M104 166 L118 166 L115 230 L104 230 Z M196 166 L209 166 L210 230 L199 230 Z" style="fill:var(--gd)"/>
+      <path d="M103 228 h13 l1 8 h-15z M198 228 h13 l1 8 h-15z" style="fill:var(--gl)"/>
+      <path d="M78 122 C 66 112 60 98 62 86 C 74 92 84 106 90 118 Z" style="fill:var(--gb)"/>
+      <path d="M92 112 C 72 114 64 132 66 150 C 68 170 84 180 104 180 L 196 180 C 218 180 228 166 228 146 C 228 124 214 110 194 109 C 160 106 122 108 92 112 Z" style="fill:var(--gb)"/>
+      <path d="M86 128 C 104 124 122 136 124 156 C 125 168 120 176 112 180 L 104 180 C 84 180 68 170 66 150 C 66 140 74 130 86 128 Z" style="fill:var(--gs)"/>
+      <path d="M90 166 L113 170 L108 199 L111 234 L97 234 L95 201 Z" style="fill:var(--gb)"/>
+      <path d="M204 164 L220 160 L222 234 L208 234 Z" style="fill:var(--gb)"/>
+      <path d="M96 231 h16 l1.5 9 h-19z M207 231 h16 l1.5 9 h-19z" style="fill:var(--gl)"/>
+      <path d="M196 126 C 202 104 214 86 230 72 L 255 86 C 246 104 238 124 230 150 Z" style="fill:var(--gb)"/>
+      <path d="M204 108 C 218 117 234 121 247 118 L 243 131 C 230 135 212 130 199 121 Z" style="fill:var(--gc)"/>
+      <path d="M227 129 h8 v4 h-8z" style="fill:var(--gd)"/>
+      <circle cx="231" cy="140" r="7.5" style="fill:var(--gh)"/>
+      <path d="M226 137 a5 5 0 0 1 5 -4" style="stroke:var(--gh2)" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M236 72 C 222 63 206 64 194 74 C 208 82 226 82 240 78 Z" style="fill:var(--gd)"/>
+      <path d="M227 66 C 235 49 258 45 268 58 L 287 87 C 293 97 287 108 277 108 C 269 108 261 104 254 99 L 231 84 C 225 80 223 72 227 66 Z" style="fill:var(--gb)"/>
+      <path d="M258 103 C 266 108 272 108 279 107 L 268 134 Z" style="fill:var(--gd)"/>
+      <path d="M247 54 C 246 33 230 19 212 22 C 193 25 185 46 195 57 C 203 66 218 63 219 52 C 220 43 210 40 205 45" fill="none" style="stroke:var(--gh)" stroke-width="12" stroke-linecap="round"/>
+      <path d="M241 52 C 240 37 228 27 213 29" fill="none" style="stroke:var(--gh2)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M247 70 q 6 5.5 12 0" fill="none" style="stroke:var(--gl)" stroke-width="3.4" stroke-linecap="round"/>
+      <circle cx="262" cy="86" r="5.5" style="fill:var(--gc)" opacity=".5"/>
+      <ellipse cx="283" cy="95" rx="3.2" ry="2.3" style="fill:var(--gl)"/>
+      <path d="M276 102 q 4 2 8 -1" fill="none" style="stroke:var(--gl)" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <!-- Duotone student portrait placeholder -->
+    <linearGradient id="pbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue-mid)"/><stop offset="1" style="stop-color:var(--ntu-blue)"/></linearGradient>
+    <linearGradient id="pfig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--blue-light)"/><stop offset="1" style="stop-color:var(--blue-sky)"/></linearGradient>
+    <symbol id="portrait" viewBox="0 0 200 240" preserveAspectRatio="xMidYMid slice">
+      <rect width="200" height="240" fill="url(#pbg)"/>
+      <circle cx="128" cy="92" r="70" style="fill:var(--blue-sky)" opacity=".35"/>
+      <path d="M6 240 C 14 196 52 176 100 174 C 148 176 186 196 194 240 Z" fill="url(#pfig)"/>
+      <path d="M58 240 C 66 210 82 196 100 194 C 118 196 134 210 142 240 Z" style="fill:var(--ntu-blue)" opacity=".28"/>
+      <path d="M86 138 h28 v40 c-8 8 -20 8 -28 0z" style="fill:var(--blue-sky)"/>
+      <ellipse cx="100" cy="108" rx="35" ry="43" fill="url(#pfig)"/>
+      <path d="M62 112 C 56 70 78 52 102 52 C 130 52 146 72 140 112 C 136 92 128 80 112 76 C 96 88 80 92 64 94 Z" style="fill:var(--ntu-blue)" opacity=".85"/>
+      <path d="M64 96 C 60 120 62 142 70 156 C 66 136 66 118 70 100 Z M138 98 C 142 122 140 142 132 156 C 136 136 136 118 132 102 Z" style="fill:var(--ntu-blue)" opacity=".85"/>
+    </symbol>
+    <!-- 善 outline (PingFang SC Semibold, converted to paths) -->
+    <path id="shan" d="M94 138L94 228L448 228L448 271L140 271L140 351L448 351L448 393L73 393L73 483L222 483C235 503 247 524 257 546L58 546L58 638L942 638L942 546L751 546C763 526 773 505 781 483L927 483L927 393L552 393L552 351L860 351L860 271L552 271L552 228L906 228L906 138L715 138C731 116 745 92 755 66L643 51C633 81 618 110 600 138L405 138C391 107 378 79 364 53L247 73C263 93 279 114 293 138L94 138Z M650 546L552 546L552 483L680 483C672 504 662 525 650 546Z M328 483L448 483L448 546L354 546C346 524 338 503 328 483Z M850 685L152 685L152 985L256 985L256 953L746 953L746 985L850 985L850 685Z M256 857L256 777L746 777L746 857L256 857Z"/>
+    <clipPath id="shanClip"><use href="#shan" transform="translate(140 36) scale(.72)"/></clipPath>
+    <clipPath id="shanClipShift"><use href="#shan" transform="translate(145 42) scale(.72)"/></clipPath>
+    <mask id="cutMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000">
+      <rect width="1000" height="1000" fill="#fff"/>
+      <use href="#shan" transform="translate(140 36) scale(.72)" fill="#000"/>
+    </mask>
+    <filter id="cutShadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="4" dy="6" stdDeviation="5" flood-color="#181C62" flood-opacity=".5"/>
+    </filter>
+    <radialGradient id="sheen" cx=".3" cy=".25" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="paperShade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset="1" stop-color="#000" stop-opacity=".08"/></linearGradient>
+  </defs>
+</svg>
+
+<main class="board" aria-label="3D mockup of concept 3A">
+  <div class="scene">
+    <div class="shadow sh-stand"></div>
+    <div class="card">
+
+      <!-- BASE: inner right (letter) + outside back -->
+      <div class="panel base">
+        <div class="face-shadow"></div>
+        <div class="face inr">
+          <img src="assets/ntu-logo.png" alt="NTU Singapore" style="position:absolute; left:34px; top:30px; width:118px;">
+          <div class="pt lbl" style="left:268px; top:38px; text-align:right; width:140px;">Lunar New Year 2027</div>
+          <div class="pt hl" style="left:34px; top:92px; width:370px; font-size:27px; color:var(--ntu-red);">Kindness starts<br>with a goat.</div>
+          <div class="pt body" style="left:34px; top:160px; width:262px;">
+            <p>Dear Alumni,</p>
+            <p>As we welcome the Year of the Goat, a season of kindness, togetherness and fresh starts, we invite you to open a door for an NTU student.</p>
+            <p>Qualifying donations to NTU are eligible for a 250% tax deduction. As a token of our thanks, you will receive an exclusive NTU Lunar New Year gift when you give a minimum of S$5.</p>
+            <p>Wishing you and your loved ones good health and prosperity in the new year.</p>
+          </div>
+          <svg class="pt" style="left:34px; top:330px;" width="110" height="30" viewBox="0 0 110 30" aria-hidden="true">
+            <path d="M3 22 C 10 6 16 4 15 14 C 14 22 9 26 12 18 C 16 10 22 10 22 17 C 22 23 26 14 30 13 C 33 12 31 20 35 19 C 40 18 42 8 46 9 C 48 10 44 22 48 21 C 54 19 56 12 60 14 C 63 16 60 22 66 20 C 72 18 78 14 90 12" fill="none" style="stroke:var(--ntu-blue)" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <div class="pt attr" style="left:34px; top:362px; width:250px;"><b style="color:var(--ntu-blue)">Esther Quek</b><br>Senior Assistant Director, Annual Giving<br>University Advancement Office</div>
+          <!-- seal -->
+          <div class="pt" style="left:330px; top:300px; width:76px; height:76px; border-radius:10px; background:var(--ntu-red); display:grid; place-items:center;">
+            <span class="cn" style="color:var(--paper); font-size:52px; font-weight:600; line-height:1">善</span>
+          </div>
+          <div class="pt fine" style="left:312px; top:384px; width:94px; text-align:right;">shàn · kindness</div>
+        </div>
+        <div class="face outb">
+          <svg class="full" viewBox="0 0 1000 1000" aria-hidden="true">
+            <rect width="1000" height="230" style="fill:var(--ntu-red)"/>
+            <rect y="226" width="1000" height="8" fill="url(#foil)"/>
+            <svg x="640" y="22" width="300" height="230" viewBox="0 0 300 260" style="--gb:url(#gfoil);--gs:rgba(138,106,53,.45);--gd:var(--gold-dark);--gl:var(--red-wine);--gh:var(--gold-dark);--gh2:#F1DDAA;--gc:var(--ntu-red)"><use href="#goat"/></svg>
+          </svg>
+          <div class="pt hl" style="left:34px; top:30px; width:260px; font-size:22px; color:var(--paper);">Every act of<br>kindness counts.</div>
+          <div class="pt" style="left:34px; top:84px; font-size:9px; letter-spacing:.16em; text-transform:uppercase; color:var(--paper); opacity:.85; font-weight:500;">SG60 Bursary Fund</div>
+          <!-- QR block -->
+          <div class="pt" style="left:34px; top:126px; width:132px; padding:10px; background:var(--paper); border:1.5px solid var(--ntu-blue); border-radius:8px;">
+            <svg class="qr" viewBox="0 0 29 29" width="110" height="110" shape-rendering="crispEdges"></svg>
+            <div style="font-size:8.5px; font-weight:900; letter-spacing:.14em; text-transform:uppercase; margin-top:6px; color:var(--ntu-red);">Scan to give</div>
+            <div style="font-size:7.5px; color:var(--ntu-blue); margin-top:1px;">ntu.edu.sg/giving</div>
+          </div>
+          <div class="pt" style="left:192px; top:132px; width:214px;">
+            <div class="lbl">250% tax deduction</div>
+            <div class="body" style="margin-top:4px;">The Singapore Government extends a 250% tax deduction on qualifying donations made to NTU Singapore, an approved Institution of a Public Character (IPC), in support of education.</div>
+            <div class="lbl" style="margin-top:10px; color:var(--gold-dark);">A gift for you</div>
+            <div class="body" style="margin-top:4px;">Give by 28 February 2027 and receive an exclusive NTU Year of the Goat gift (e.g. red packet set / mini goat plush).</div>
+          </div>
+          <div class="pt" style="left:34px; top:312px; width:372px; height:1px; background:var(--grey-2);"></div>
+          <div class="pt body" style="left:34px; top:322px; width:250px;">Interested in establishing a named fund?<br>Contact Jonathan Goh at <b>jonathan.goh@ntu.edu.sg</b>.</div>
+          <img src="assets/ntu-logo.png" alt="NTU Singapore" style="position:absolute; right:30px; bottom:26px; width:104px;">
+          <div class="pt fine" style="left:34px; bottom:22px;">University Advancement Office · Nanyang Technological University</div>
+        </div>
+        <div class="edge r"></div><div class="edge t"></div>
+      </div>
+
+      <!-- COVER: die-cut front + inner left (laminated liner) -->
+      <div class="panel cover">
+        <div class="face front">
+          <svg class="full" viewBox="0 0 1000 1000" aria-label="Cover: 善 laser-cut out of NTU Red">
+            <!-- cut wall (board thickness), seen inside the cut -->
+            <use href="#shan" transform="translate(140 36) scale(.72)" style="fill:var(--red-wine)"/>
+            <!-- the liner layer seen through the cut, offset by the board thickness -->
+            <g clip-path="url(#shanClipShift)">
+              <g clip-path="url(#shanClip)">
+                <!-- lower half: duotone student photo + gold goat -->
+                <rect x="0" y="350" width="1000" height="660" style="fill:var(--ntu-blue)"/>
+                <svg x="130" y="380" width="440" height="620" viewBox="0 0 200 240" preserveAspectRatio="xMidYMid slice"><use href="#portrait"/></svg>
+                <svg x="478" y="396" width="350" height="303" viewBox="0 0 300 260" style="--gb:url(#gfoil);--gs:rgba(138,106,53,.45);--gd:var(--gold-dark);--gl:var(--red-wine);--gh:var(--gold-dark);--gh2:#F1DDAA;--gc:var(--ntu-red)"><use href="#goat"/></svg>
+                                <!-- top: 羊 in gold foil -->
+                <rect x="0" y="0" width="1000" height="384" fill="url(#foil)"/>
+                <rect x="0" y="0" width="1000" height="384" fill="url(#sheen)"/>
+              </g>
+            </g>
+            <!-- red cover board with the cut -->
+            <g filter="url(#cutShadow)">
+              <rect width="1000" height="1000" mask="url(#cutMask)" style="fill:var(--ntu-red)"/>
+            </g>
+            <rect width="1000" height="1000" mask="url(#cutMask)" fill="url(#paperShade)"/>
+            <!-- printed type on cover -->
+            <text x="64" y="74" style="fill:var(--paper); font: 700 17px var(--font); letter-spacing:.24em">YEAR OF THE GOAT</text>
+            <text x="64" y="98" fill="url(#foil)" style="font: 900 22px var(--font); letter-spacing:.12em">2027</text>
+            <text x="936" y="74" text-anchor="end" style="fill:var(--paper); font: 500 15px var(--font); letter-spacing:.2em">SG60 BURSARY FUND</text>
+            <!-- annotation: 羊 inside 善 -->
+            <line x1="826" y1="300" x2="904" y2="300" style="stroke:var(--gold-light)" stroke-width="1.5"/>
+            <text x="936" y="306" text-anchor="end" style="fill:var(--gold-light); font: 600 26px var(--font-cn)">羊</text>
+            <text x="936" y="330" text-anchor="end" style="fill:var(--gold-light); font: 500 11px var(--font); letter-spacing:.18em">GOAT</text>
+            <text x="64" y="840" style="fill:var(--paper); font: 900 50px var(--font); letter-spacing:.005em">THERE’S A GOAT IN</text>
+            <text x="64" y="892" style="fill:var(--paper); font: 900 50px var(--font); letter-spacing:.005em">EVERY ACT OF KINDNESS.</text>
+            <text x="64" y="940" style="fill:var(--paper); opacity:.82; font: 400 16px var(--font); letter-spacing:.04em">Look closely: the character for kindness, 善, carries a goat, 羊, at its heart.</text>
+          </svg>
+        </div>
+        <div class="face inl">
+          <!-- student story -->
+          <div class="pt lbl" style="left:32px; top:32px;">A student’s story</div>
+          <div class="pt" style="left:32px; top:52px; width:148px; height:184px; border-radius:6px; overflow:hidden;">
+            <svg viewBox="0 0 200 240" width="148" height="184" preserveAspectRatio="xMidYMid slice"><use href="#portrait"/></svg>
+            <div style="position:absolute; left:8px; bottom:6px; font-size:6px; letter-spacing:.18em; text-transform:uppercase; color:var(--paper); opacity:.85;">Student photo</div>
+          </div>
+          <div class="pt quote" style="left:198px; top:52px; width:206px;">
+            <span style="color:var(--ntu-red); font-size:30px; line-height:0; vertical-align:-11px; font-weight:900;">“</span>Your support gave me the peace of mind to focus on my studies and on my family. One day, I hope to do the same for another student.”
+          </div>
+          <div class="pt attr" style="left:198px; top:176px; width:206px;"><b style="color:var(--ntu-blue)">Student Name</b>, Year 2, School of X<br>Recipient of the SG60 Bursary</div>
+          <div class="pt" style="left:32px; top:384px; width:220px;">
+            <div class="cn" style="font-size:22px; font-weight:600; color:var(--ntu-red); line-height:1;">羊 <span style="color:var(--grey-2)">+</span> 善</div>
+            <div class="fine" style="margin-top:4px; color:var(--blue-mid)">Pop-up goat stands as the card opens.</div>
+          </div>
+          <div class="pop-sh"></div>
+          <div class="pop">
+            <svg viewBox="0 0 300 260" style="--gb:url(#gfoil);--gs:rgba(138,106,53,.45);--gd:var(--gold-dark);--gl:var(--red-wine);--gh:var(--ntu-red);--gh2:var(--red-pink);--gc:var(--ntu-red)"><use href="#goat"/></svg>
+          </div>
+        </div>
+        <div class="edge r"></div><div class="edge t"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cap">
+    <div class="rule"></div>
+    <div class="kicker">Concept 3 · Kindness</div>
+    <h1>3A The Hidden Goat <span class="cn">善</span></h1>
+    <p>A huge 善 is laser-cut out of an NTU Red cover. The 羊 at its heart shines gold through the cut. Open it like a book and the goat stands up beside the student’s story.</p>
+    <div class="spec">180 × 180 mm square · book fold · laser-cut duplexed cover · V-fold pop-up · gold foil</div>
+  </div>
+
+  <nav class="ctrl" aria-label="View">
+    <button data-to="closed">Closed</button>
+    <button data-to="open">Open</button>
+    <button data-to="back">Back</button>
+  </nav>
+</main>
+
+<script>
+  // plausible QR placeholder (finder patterns + seeded random modules)
+  document.querySelectorAll('svg.qr').forEach(function (svg) {
+    var n = 29, s = 7, out = '', seed = 20270206;
+    function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+    function finder(x, y) { return '<rect x="'+x+'" y="'+y+'" width="7" height="7" fill="currentColor"/><rect x="'+(x+1)+'" y="'+(y+1)+'" width="5" height="5" fill="var(--paper)"/><rect x="'+(x+2)+'" y="'+(y+2)+'" width="3" height="3" fill="currentColor"/>'; }
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+      var inF = (x < 8 && y < 8) || (x > n-9 && y < 8) || (x < 8 && y > n-9);
+      var timing = (x === 6 || y === 6);
+      if (inF) continue;
+      if (timing ? ((x + y) % 2 === 0) : rnd() > .52) out += '<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="currentColor"/>';
+    }
+    out += finder(0,0) + finder(n-s,0) + finder(0,n-s);
+    out += '<rect x="20" y="20" width="5" height="5" fill="currentColor"/><rect x="21" y="21" width="3" height="3" fill="var(--paper)"/><rect x="22" y="22" width="1" height="1" fill="currentColor"/>';
+    svg.style.color = 'var(--ntu-blue)'; svg.innerHTML = out;
+  });
+
+  // state handling: buttons, ?state=open, #open
+  var states = ['closed','open','back'];
+  function setState(s) {
+    if (states.indexOf(s) < 0) s = 'closed';
+    document.body.dataset.state = s;
+    document.querySelectorAll('.ctrl button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.to === s); });
+  }
+  document.querySelectorAll('.ctrl button').forEach(function (b) { b.addEventListener('click', function () { setState(b.dataset.to); }); });
+  var q = new URLSearchParams(location.search).get('state') || location.hash.replace('#','');
+  setState(q || 'closed');
+  function fit() { document.documentElement.style.setProperty('--fit', Math.min(innerWidth/1600, innerHeight/1000)); }
+  addEventListener('resize', fit); fit();
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ document.body.classList.remove('preload'); }); });
+</script>
+<script src="assets/nav.js"></script>
+</body>
+</html>
