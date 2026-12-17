@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3B · Kindness Grows · 3-panel proposal</title>
+<link rel="stylesheet" href="assets/brand.css">
+<script src="assets/three-panel/figma-parts.js"></script>
+<style>
+  :root { --ease: cubic-bezier(.65,.02,.23,1); --dur: 1.6s; --sky: #5DA9DD; }
+  body { background: var(--stage); margin: 0; }
+  .preload, .preload * { transition: none !important; }
+
+  /* ---------- page chrome ---------- */
+  header.top { padding: 32px 20px 8px; }
+  .rule { width: 36px; height: 3px; background: var(--ntu-red); margin-bottom: 12px; }
+  h1 { margin: 6px 0 4px; font-size: 26px; font-weight: 900; text-transform: uppercase; line-height: 1.05; }
+  h1 .cn { font-family: var(--font-cn); font-weight: 600; color: var(--ntu-red); }
+  .bar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center;
+    padding: 12px 20px; background: rgba(239,234,227,.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(24,28,98,.08); }
+  .bar .lab { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--grey-1); font-weight: 700; margin-right: -8px; }
+  .seg { display: inline-flex; border-radius: 999px; background: var(--paper); padding: 3px;
+    box-shadow: 0 1px 0 rgba(24,28,98,.06), 0 6px 18px -12px rgba(24,28,98,.4); }
+  .seg button { font: 500 12px/1 var(--font); letter-spacing: .06em; color: var(--ntu-blue); background: none; border: 0;
+    padding: 9px 14px; border-radius: 999px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--ntu-blue); color: var(--paper); }
+  .seg button:focus-visible, .chk:focus-within { outline: 2px solid var(--ntu-red); outline-offset: 2px; }
+  .chk { font-size: 12px; display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  section.blk { max-width: 1500px; margin: 0 auto; padding: 20px 48px 8px; }
+  section.blk.wide { max-width: none; padding: 12px 20px 0; }
+  section.blk > h2 { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; margin: 10px 0 12px; font-weight: 700; }
+  section.blk > h2 small { font-weight: 500; letter-spacing: .04em; text-transform: none; color: var(--grey-1); margin-left: 10px; font-size: 12px; }
+
+
+  /* ---------- card faces (all sizes in mm / pt through --u) ---------- */
+  .face { --mm: calc(var(--u) * 4); --pt: calc(var(--mm) * .352778); position: relative; overflow: visible; }
+  .face > svg.art { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+  .face .body { position: absolute; left: 0; right: 0; top: calc(var(--u) * 300); height: calc(var(--mm) * 150); color: var(--paper); }
+  .at { position: absolute; left: calc(var(--mm) * var(--x, 0)); top: calc(var(--mm) * var(--y, 0)); width: calc(var(--mm) * var(--w, 10)); }
+  .fs { font-size: calc(var(--pt) * var(--fs, 10)); line-height: var(--lh, 1.3); }
+  .plate { position: absolute; background: var(--paper); border-radius: calc(var(--mm) * 3); color: var(--ntu-blue); }
+  .c { text-align: center; }
+  .med { font-weight: 500; } .lt { font-weight: 300; } .bd { font-weight: 700; }
+  .cn { font-family: var(--font-cn); }
+  .letter p { margin: 0 0 .5em; }
+  .letter p.so { margin-top: .9em; margin-bottom: .25em; }
+  .blank { display: inline-block; border: 1px dashed var(--ntu-red); color: var(--ntu-red); border-radius: calc(var(--mm) * .8); padding: 0 .3em; font-weight: 500; }
+  .on-navy .blank { border-color: var(--red-pink); color: #F7A6B4; }
+  .seal { position: absolute; background: var(--ntu-red); border-radius: calc(var(--mm) * 1.6); display: grid; place-items: center; color: var(--paper); }
+  .qr { position: absolute; background: #fff; border: calc(var(--mm) * .4) solid var(--ntu-blue); border-radius: calc(var(--mm) * 1.5); }
+  .qr svg { position: absolute; inset: 8%; width: 84%; height: 84%; }
+  .note { color: var(--grey-1); }
+
+  /* ---------- 3D ---------- */
+  .stage3d { position: relative; height: 560px; border-radius: 28px; overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 40%, var(--paper) 0%, var(--stage) 62%); }
+  .scene { position: absolute; inset: 0; perspective: 2400px; perspective-origin: 50% 30%; }
+  .stage3d .fitbox { position: absolute; inset: 0; transform: scale(var(--fit, 1)); transform-origin: 50% 0; }
+  .rig { position: absolute; left: 50%; top: 70px; transform-style: preserve-3d; transform-origin: 0 225px; transition: transform var(--dur) var(--ease); }
+  .stage3d { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .stage3d.dragging { cursor: grabbing; }
+  .stage3d.dragging .rig { transition: none; }
+  .hint { position: absolute; right: 20px; bottom: 16px; font-size: 11px; letter-spacing: .08em; color: var(--grey-1); pointer-events: none; }
+  .pan { position: absolute; top: 0; transform-style: preserve-3d; transition: transform var(--dur) var(--ease); }
+  .pan > .face { position: absolute; left: 0; top: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    filter: drop-shadow(0 10px 14px rgba(24,28,98,.22)) brightness(var(--lit, 1)); transition: filter var(--dur) var(--ease); }
+  .pan > .face.bk { transform: rotateY(180deg); }
+  .floor { position: absolute; left: 50%; bottom: 42px; width: 900px; height: 60px; margin-left: -450px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(24,28,98,.22), rgba(24,28,98,0)); filter: blur(6px); }
+
+
+  /* ---------- dial panel (scale tuning) ---------- */
+  .dials { position: fixed; right: 16px; bottom: 16px; z-index: 50; width: 260px; border-radius: 16px; background: rgba(24,28,98,.94);
+    color: var(--paper); font: 500 12px/1.2 var(--font); box-shadow: 0 14px 40px -16px rgba(24,28,98,.7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .dials header { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; cursor: pointer; letter-spacing: .14em; text-transform: uppercase; font-size: 10px; font-weight: 700; }
+  .dials header button { background: none; border: 0; color: var(--blue-light); font: inherit; cursor: pointer; padding: 2px 4px; }
+  .dials .rows { padding: 0 12px 12px; display: grid; gap: 10px; }
+  .dials.closed .rows { display: none; }
+  .dial { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; }
+  .dial span { color: var(--blue-light); }
+  .dial output { font-variant-numeric: tabular-nums; color: var(--paper); }
+  .dial input { grid-column: 1 / -1; width: 100%; accent-color: var(--gold); margin: 0; }
+  .dials .acts { display: flex; gap: 8px; }
+  .dials .acts button { flex: 1; background: rgba(251,248,243,.12); color: var(--paper); border: 0; border-radius: 8px; padding: 7px 0; font: 500 11px/1 var(--font); cursor: pointer; }
+  .dials .acts button:hover { background: rgba(251,248,243,.2); }
+  .dials :focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+</style>
+</head>
+<body class="preload">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="gdefs"></defs></svg>
+
+<header class="top">
+  <div class="rule"></div>
+  <h1>SG60 Bursary Fund LNY DM Proposal</h1>
+</header>
+
+<div class="bar" role="toolbar" aria-label="View options">
+  <span class="lab">Fold</span>
+  <div class="seg" data-key="fold"><button data-v="tri">Tri-fold</button><button data-v="zig">Zigzag</button></div>
+  <span class="lab">Open panel</span>
+  <div class="seg" data-key="idea"><button data-v="2">Write 善 yourself</button><button data-v="3">Back cover</button></div>
+</div>
+
+<section class="blk wide">
+  <h2>Folding</h2>
+  <div class="bar" style="position:static; padding:0 0 12px; background:none; border:0; backdrop-filter:none;">
+    <div class="seg" data-key="state"><button data-v="closed">1 · Closed</button><button data-v="open">2 · Open</button></div>
+    <div class="seg" data-key="view"><button data-v="front">Front</button><button data-v="back">Back</button></div>
+  </div>
+  <div class="stage3d"><div class="fitbox"><div class="scene"><div class="floor"></div><div class="rig" id="rig"></div></div></div><div class="hint">Drag to turn the card</div></div>
+</section>
+
+
+<aside class="dials" id="dials" aria-label="Scale dials" hidden>
+  <header><span>Dials · scale</span><button type="button" id="dialsToggle" aria-expanded="true">Hide</button></header>
+  <div class="rows">
+    <label class="dial"><span>Visualizer scale</span><output data-for="vis"></output><input type="range" data-k="vis" min="0.4" max="2" step="0.01"></label>
+    <label class="dial"><span>Stage height</span><output data-for="height"></output><input type="range" data-k="height" min="0.5" max="2" step="0.01"></label>
+    <label class="dial"><span>Scene scale</span><output data-for="scene"></output><input type="range" data-k="scene" min="0.4" max="2" step="0.01"></label>
+    <label class="dial"><span>Scene perspective</span><output data-for="persp"></output><input type="range" data-k="persp" min="800" max="6000" step="50"></label>
+    <label class="dial"><span>Card top offset</span><output data-for="top"></output><input type="range" data-k="top" min="-100" max="300" step="1"></label>
+    <div class="acts"><button type="button" id="dialsReset">Reset</button><button type="button" id="dialsCopy">Copy values</button></div>
+  </div>
+</aside>
+
+<script>
+(function () {
+  'use strict';
+  var FP = window.FIGMA_PARTS, NS = 'http://www.w3.org/2000/svg';
+  /* units: 1u = 0.25 mm. Body top is y = 0; the die-cut vines rise into negative y. */
+  var PW = 532, FW = 524, BH = 600, VZ = 300, Y0 = -277.665;
+  document.getElementById('gdefs').innerHTML = window.FIGMA_DEFS +
+    '<linearGradient id="foil" gradientUnits="userSpaceOnUse" x1="0" y1="-300" x2="1600" y2="300">' +
+    '<stop offset="0" stop-color="#8A6A35"/><stop offset=".11" stop-color="#E3C98E"/><stop offset=".22" stop-color="#B8955A"/><stop offset=".33" stop-color="#F1DDAA"/>' +
+    '<stop offset=".45" stop-color="#8A6A35"/><stop offset=".57" stop-color="#E3C98E"/><stop offset=".69" stop-color="#B8955A"/><stop offset=".81" stop-color="#F1DDAA"/><stop offset="1" stop-color="#8A6A35"/></linearGradient>';
+
+  // ---------------- data ----------------
+  var SH = null; // 善 stroke data, filled below (embedded copy of assets/three-panel/shan-strokes.json)
+  SH = {"strokes": ["M 384 745 Q 435 702 452 702 Q 462 703 465 716 Q 468 729 458 756 Q 446 780 376 788 Q 361 789 356 787 Q 352 783 354 771 Q 358 761 384 745 Z", "M 595 803 Q 576 772 535 724 Q 531 717 535 711 Q 542 710 549 714 Q 627 763 664 782 Q 680 786 677 797 Q 671 812 654 830 Q 636 846 615 849 Q 602 849 602 831 Q 603 818 595 803 Z", "M 525 636 Q 583 645 643 652 Q 700 662 709 669 Q 718 676 714 684 Q 708 697 680 705 Q 656 712 559 689 Q 418 662 316 659 Q 280 655 304 637 Q 343 610 397 620 Q 433 624 470 629 L 525 636 Z", "M 528 531 Q 661 555 669 558 Q 678 565 674 573 Q 668 585 642 593 Q 618 599 530 576 L 477 565 Q 414 555 346 553 Q 312 549 335 533 Q 362 512 448 521 Q 461 522 477 524 L 528 531 Z", "M 524 442 Q 563 448 715 460 Q 725 457 735 470 Q 736 482 715 493 Q 685 517 607 497 Q 570 491 532 484 Q 528 484 525 482 L 476 475 Q 430 471 390 467 Q 342 464 290 460 Q 262 459 282 440 Q 310 412 342 417 Q 403 427 476 436 L 524 442 Z", "M 518 298 Q 521 376 524 442 L 525 482 Q 526 507 528 531 L 530 576 Q 533 627 531 631 Q 528 634 525 636 C 507 660 463 658 470 629 Q 476 611 477 565 L 477 524 Q 477 503 476 475 L 476 436 Q 476 378 476 293 C 476 263 517 268 518 298 Z", "M 311 360 Q 348 309 374 297 Q 387 294 396 305 Q 402 315 400 331 Q 391 370 324 392 Q 311 398 302 395 Q 296 394 297 383 Q 298 373 311 360 Z", "M 602 307 Q 662 359 694 380 Q 710 386 705 396 Q 698 409 678 425 Q 659 441 637 440 Q 624 439 626 420 Q 632 401 572 304 C 556 278 579 287 602 307 Z", "M 509 254 Q 749 275 854 265 Q 918 262 924 267 Q 931 280 919 292 Q 891 320 847 340 Q 832 346 806 338 Q 736 323 665 314 Q 631 311 602 307 L 572 304 Q 541 303 518 298 L 476 293 Q 359 283 299 275 Q 229 265 126 264 Q 113 264 111 253 Q 110 240 129 226 Q 145 213 176 201 Q 188 197 205 205 Q 221 211 295 223 Q 391 244 509 254 Z", "M 357 175 Q 345 181 315 184 Q 302 187 299 181 Q 292 174 302 158 Q 332 104 353 15 Q 357 -12 374 -29 Q 395 -51 399 -34 Q 403 -22 402 -5 L 396 32 Q 380 111 375 141 C 370 170 370 170 357 175 Z", "M 669 54 Q 696 126 728 146 Q 747 165 732 184 Q 660 245 602 222 Q 506 192 357 175 C 327 172 345 136 375 141 Q 385 142 397 145 Q 497 161 593 176 Q 618 180 628 170 Q 637 163 634 144 Q 627 99 615 62 C 606 33 658 26 669 54 Z", "M 402 -5 Q 447 10 681 16 Q 691 17 694 26 Q 695 35 669 54 L 615 62 L 614 62 Q 493 40 396 32 C 366 29 373 -13 402 -5 Z"]};
+
+  // ---------------- 善 drawing ----------------
+  function shan(opts) { // opts: upto (number of strokes shown), hi (index highlighted), colors
+    var o = opts || {}, n = o.upto == null ? 12 : o.upto, s = '';
+    for (var i = 0; i < n; i++) {
+      var col = (o.hi === i) ? o.hiCol : (o.colFn ? o.colFn(i) : o.col);
+      s += '<path d="' + SH.strokes[i] + '" fill="' + col + '"/>';
+    }
+    var ghost = '';
+    if (o.ghost) for (var j = n; j < 12; j++) ghost += '<path d="' + SH.strokes[j] + '" fill="' + o.ghost + '"/>';
+    return '<svg viewBox="0 -20 1024 1024" width="100%" height="100%" aria-hidden="true"><g transform="translate(0 880) scale(1 -1)">' + ghost + s + '</g></svg>';
+  }
+  function miGrid(col) { // 米字格 practice guide
+    return '<svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="none" style="position:absolute;inset:0" aria-hidden="true">' +
+      '<g fill="none" stroke="' + col + '" stroke-width=".6" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"><path d="M50 0V100M0 50H100M0 0L100 100M100 0L0 100"/></g></svg>';
+  }
+
+  // ---------------- QR placeholder ----------------
+  function qrSvg() {
+    var n = 29, out = '', seed = 20270206;
+    function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+    function finder(x, y) { return '<rect x="' + x + '" y="' + y + '" width="7" height="7"/><rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="5" height="5" fill="#fff"/><rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="3" height="3"/>'; }
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+      if ((x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9)) continue;
+      if ((x === 6 || y === 6) ? (x + y) % 2 === 0 : rnd() > .52) out += '<rect x="' + x + '" y="' + y + '" width="1" height="1"/>';
+    }
+    return '<svg viewBox="0 0 29 29" shape-rendering="crispEdges" fill="#181C62">' + out + finder(0, 0) + finder(n - 7, 0) + finder(0, n - 7) + '</svg>';
+  }
+
+  // ---------------- panel content (mm, pt) ----------------
+  function at(x, y, w, extra) { return 'style="--x:' + x + ';--y:' + y + ';--w:' + w + ';' + (extra || '') + '"'; }
+  var LETTER_PT = 11.3; // largest size that fits the letter panel (measured)
+  var C = {};
+  C.cover = function (w) {
+    return '<div class="at fs lt" ' + at(9, 13, 100, '--fs:50;--lh:1') + '>Kindness<br>Grows</div>' +
+      '<div class="seal" style="left:calc(var(--mm)*' + (w - 22) + ');top:calc(var(--mm)*128);width:calc(var(--mm)*16);height:calc(var(--mm)*16)"><span class="cn fs" style="--fs:34;--lh:1;font-weight:600">善</span></div>';
+  };
+  C.insp = function (w) {
+    var m = 9, cw = w - 2 * m;
+    return '<div class="at fs med c" ' + at(m, 11, cw, '--fs:20;--lh:1.12') + '>The inspiration<br>behind the design</div>' +
+      '<div class="at" ' + at((w - 44) / 2, 34, 44, 'height:calc(var(--mm)*44)') + '>' + shan({ colFn: function (i) { return i < 6 ? 'url(#foil)' : 'var(--paper)'; } }) + '</div>' +
+      '<div class="at fs c" ' + at(m, 86, cw, '--fs:11.5;--lh:1.42') + '>The design begins with 善, the Chinese character for kindness, which bears 羊, the goat, at its crown. The goat’s horns grow into flowering vines, a wish for prosperity in the Year of the Goat and a celebration of the futures that generosity brings into bloom.</div>' +
+      '<div class="at fs c" ' + at(m, 136, cw, '--fs:7;--lh:1.3;color:var(--blue-light)') + '><span class="draft" style="position:relative">Gold strokes: 羊, the goat, at the crown of 善</span></div>';
+  };
+  C.letter = function (w) {
+    return '<div class="plate" style="left:calc(var(--mm)*3);top:calc(var(--mm)*3);right:calc(var(--mm)*3);bottom:calc(var(--mm)*3)"></div>' +
+      '<div class="at fs letter" data-fit="letter" ' + at(8, 8.5, w - 16, '--fs:' + LETTER_PT + ';--lh:1.27;color:var(--ntu-blue);height:calc(var(--mm)*133.5)') + '>' +
+      '<p>Dear Friends and Supporters,</p>' +
+      '<p>Happy Lunar New Year! A new year brings new possibilities, and I’m grateful for the opportunities I’ve had to explore mine at NTU.</p>' +
+      '<p>I’m Sidney Ngai, a Year 4 student at the School of Art, Design and Media (ADM). Drawn to the craft of interaction design, I’ve come to see design as the discipline of turning human complexity into clarity.</p>' +
+      '<p>My Final Year Project approaches design through accessibility. I’m developing a tool to make it a natural part of the process, so that inclusion begins with the very first decision.</p>' +
+      '<p>The SG60 NTU Bursary has given me the space to focus on my academic growth, pursue my interests and think about the kind of designer I aspire to become. I’m thankful to the donors who have made this possible.</p>' +
+      '<p><span class="med">This Lunar New Year, I invite you to be part of another student’s journey.</span> Your gift to the SG60 NTU Bursary can open doors for students to explore their potential, pursue their passions and turn their ideas into meaningful contributions.</p>' +
+      '<p>Thank you for believing in us and investing in our future. Wishing you and your loved ones a happy, healthy and prosperous Lunar New Year!</p>' +
+      '<p class="so">Warm regards,</p>' +
+      '<p style="margin:0"><span class="med">Sidney Ngai</span><br>Year 4, School of Art, Design and Media<br>Nanyang Technological University</p></div>';
+  };
+  C.quote = function (w) {
+    var m = 8, cw = w - 2 * m, pw = 72;
+    return '<img src="assets/three-panel/portrait-wreath@4x.png" alt="Sidney Ngai, in a ring of gold vines and red blossoms" class="at" ' + at((w - pw) / 2, 6, pw, 'height:auto;-webkit-mask-image:radial-gradient(closest-side,#000 86%,transparent 100%);mask-image:radial-gradient(closest-side,#000 86%,transparent 100%)') + '>' +
+      '<div class="at fs c" ' + at(m, 78, cw, '--fs:12.5;--lh:1.4') + '>“Thank you for supporting me and giving me the time to focus on what I’m passionate about. Your generosity has allowed me to work towards my goals and explore the kind of designer I want to become – one who brings care and clarity to every decision.”</div>' +
+      '<div class="at fs c" ' + at(m, 121, cw, '--fs:10;--lh:1.3;color:#fff') + '>Sidney Ngai</div>' +
+      '<div class="at fs c" ' + at(m, 126, cw, '--fs:8;--lh:1.35;color:var(--sky)') + '>SG60 NTU Bursary Recipient<br>Creative behind this Lunar New Year card<br>Year 4, NTU School of Art, Design and Media</div>';
+  };
+  C.give = function (w) {
+    var m = 9, cw = w - 2 * m, q = 26;
+    return '<div class="plate" style="left:calc(var(--mm)*3);top:calc(var(--mm)*3);right:calc(var(--mm)*3);bottom:calc(var(--mm)*3)"></div>' +
+      '<div class="at fs med c" ' + at(m, 22, cw, '--fs:28;--lh:1.1;color:var(--ntu-blue)') + '>Scan to Give</div>' +
+      '<div class="at fs c" ' + at(m + 3, 37, cw - 6, '--fs:11.5;--lh:1.42;color:var(--ntu-blue)') + '>Scan the QR code to make your gift to NTU. Every contribution, big or small, helps our students pursue their dreams and reach their full potential. Thank you for letting kindness grow!</div>' +
+      '<div class="qr" style="left:calc(var(--mm)*' + ((w - q) / 2) + ');top:calc(var(--mm)*72);width:calc(var(--mm)*' + q + ');height:calc(var(--mm)*' + q + ')">' + qrSvg() + '</div>' +
+      '<div class="at fs c note" ' + at(m, 100, cw, '--fs:7;--lh:1.3') + '>QR placeholder · 26 mm · final code and link from NTU</div>' +
+      '<div class="at" ' + at((w - 40) / 2, 112, 40, 'height:calc(var(--mm)*16)') + '><img src="assets/ntu-logo.png" alt="NTU Singapore" style="width:100%"></div>';
+  };
+  // ----- the undecided panel: three ideas -----
+  C.idea2 = function (w) {
+    var m = 8, cw = w - 2 * m, tiles = '', ts = 16.5, gap = (cw - 6 * ts) / 5;
+    for (var i = 0; i < 12; i++) {
+      var col = i % 6, row = Math.floor(i / 6), x = m + col * (ts + gap), y = 39 + row * (ts + 5);
+      tiles += '<div class="at" ' + at(x, y, ts, 'height:calc(var(--mm)*' + ts + ');border:1px solid var(--grey-2);border-radius:calc(var(--mm)*1);background:#fff') + '>' +
+        '<div style="position:absolute;inset:8%">' + shan({ upto: i + 1, col: 'var(--ntu-blue)', hi: i, hiCol: 'var(--ntu-red)', ghost: 'var(--grey-3)' }) + '</div>' +
+        '<div class="fs med" style="--fs:6.5;--lh:1;position:absolute;left:calc(var(--mm)*.8);top:calc(var(--mm)*.7);color:var(--ntu-red)">' + (i + 1) + '</div></div>';
+    }
+    var bs = 40, bx = (w - 2 * bs - 6) / 2;
+    var boxes = [0, 1].map(function (k) {
+      return '<div class="at" ' + at(bx + k * (bs + 6), 84, bs, 'height:calc(var(--mm)*' + bs + ');border:1.2px solid var(--ntu-red);background:#fff') + '>' + miGrid('#E3A5B1') +
+        (k === 0 ? '<div style="position:absolute;inset:6%">' + shan({ col: 'var(--grey-3)' }) + '</div>' : '') + '</div>';
+    }).join('');
+    return '<div class="plate" style="left:calc(var(--mm)*3);top:calc(var(--mm)*3);right:calc(var(--mm)*3);bottom:calc(var(--mm)*3)"></div>' +
+      '<div class="at fs med c draft" ' + at(m, 10, cw, '--fs:22;--lh:1.1;color:var(--ntu-blue)') + '>Write <span class="cn" style="font-weight:600">善</span> yourself</div>' +
+      '<div class="at fs c draft" ' + at(m, 22, cw, '--fs:11;--lh:1.4;color:var(--ntu-blue)') + '>Kindness is written in twelve strokes. Follow them in order, then try your own.</div>' +
+      tiles + boxes +
+      '<div class="at fs c note draft" ' + at(m, 129.5, cw, '--fs:8;--lh:1.3;position:absolute') + '>Trace the grey character, then write one freehand.</div>';
+  };
+  C.idea3 = function (w) {
+    var m = 9, cw = w - 2 * m;
+    return '<div class="seal" style="left:calc(var(--mm)*' + ((w - 30) / 2) + ');top:calc(var(--mm)*22);width:calc(var(--mm)*30);height:calc(var(--mm)*30);border-radius:calc(var(--mm)*3)"><span class="cn fs" style="--fs:64;--lh:1;font-weight:600">善</span></div>' +
+      '<div class="at fs med c" ' + at(m, 62, cw, '--fs:18;--lh:1.15') + '>SG60 NTU Bursary</div>' +
+      '<div class="at fs c" ' + at(m, 72, cw, '--fs:10.5;--lh:1.4') + '><span class="blank">[web link, e.g. giving page URL]</span></div>' +
+      '<div class="plate" style="left:calc(var(--mm)*' + ((w - 56) / 2) + ');top:calc(var(--mm)*112);width:calc(var(--mm)*56);height:calc(var(--mm)*26);border-radius:calc(var(--mm)*2)"><img src="assets/ntu-logo.png" alt="NTU Singapore" style="position:absolute;left:8%;top:12%;width:84%"></div>';
+  };
+
+  // ---------------- folds ----------------
+  // Panels listed left to right as each side is seen. "out" = the side with the cover.
+  var FOLDS = {
+    tri: {
+      name: 'Tri-fold (letter fold)',
+      out: [{ k: 'insp', w: FW, name: 'Flap · Inspiration' }, { k: 'idea', w: PW, name: 'Back cover · open panel' }, { k: 'cover', w: PW, name: 'Front cover' }],
+      in: [{ k: 'letter', w: PW, name: 'Letter' }, { k: 'quote', w: PW, name: 'Quote' }, { k: 'give', w: FW, name: 'Scan to Give' }]
+    },
+    zig: {
+      name: 'Zigzag (accordion)',
+      out: [{ k: 'cover', w: PW, name: 'Front cover' }, { k: 'insp', w: PW, name: 'Inspiration' }, { k: 'idea', w: PW, name: 'Open panel' }],
+      in: [{ k: 'give', w: PW, name: 'Scan to Give · back of closed card' }, { k: 'letter', w: PW, name: 'Letter' }, { k: 'quote', w: PW, name: 'Quote' }]
+    }
+  };
+  function x0s(list) { var a = [], x = 0; list.forEach(function (p) { a.push(x); x += p.w; }); return a; }
+  function sheetW(f) { return f.out.reduce(function (s, p) { return s + p.w; }, 0); }
+
+  // ---------------- die-cut art ----------------
+  function P(names, tx, ty, k, rot, c) {
+    return '<g fill="none" transform="translate(' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ') rotate(' + (rot || 0) + ') scale(' + k + ') translate(' + (-c[0]) + ' ' + (-c[1]) + ')">' + names.map(function (n) { return FP[n]; }).join('') + '</g>';
+  }
+  var BL = { a: { n: ['Frame 9'], c: [109.5, 110.5], d: 86 }, b: { n: ['Frame 7'], c: [313.5, 60.5], d: 96 }, c: { n: ['Frame 17'], c: [521, 63.5], d: 121 } };
+  var LF = { a: { n: ['Vector_28', 'Frame 10'], c: [169.5, 84], r: 30 }, d: { n: ['Vector_29', 'Frame 11'], c: [408.5, 226], r: -14 }, e: { n: ['Vector_30', 'Frame 15'], c: [597.5, 115], r: -40 } };
+  function smooth(pts, head) { // Catmull-Rom through points -> cubic beziers
+    var d = head ? '' : 'M' + pts[0][0] + ' ' + pts[0][1];
+    for (var i = 0; i < pts.length - 1; i++) {
+      var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      d += ' C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ' ' + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + ' ' +
+        (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ' ' + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + ' ' + p2[0] + ' ' + p2[1];
+    }
+    return d;
+  }
+  var meas = document.createElementNS(NS, 'svg'); meas.style.cssText = 'position:absolute;width:0;height:0'; document.body.appendChild(meas);
+  function leavesAlong(d, list) { // list: [fraction, side(+1/-1), kind, scale]
+    var p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); meas.appendChild(p);
+    var L = p.getTotalLength(), out = '';
+    list.forEach(function (l) {
+      var s = l[0] * L, a = p.getPointAtLength(s), b = p.getPointAtLength(Math.min(L, s + 2)), ang = Math.atan2(b.y - a.y, b.x - a.x);
+      var nx = -Math.sin(ang) * l[1], ny = Math.cos(ang) * l[1], off = 19 * (l[3] || 1);
+      var deg = ang * 180 / Math.PI + (l[1] > 0 ? 55 : -55);
+      var lf = LF[l[2]];
+      out += P(lf.n, a.x + nx * off, a.y + ny * off, l[3] || 1, deg + lf.r, lf.c);
+    });
+    meas.removeChild(p);
+    return out;
+  }
+  function stem(x, y) { return 'M' + x + ' ' + y + ' C' + (x + 4) + ' ' + (y + 30) + ' ' + (x + 2) + ' ' + (y + 50) + ' ' + (x + 2) + ' 10'; }
+
+  function buildArt(fk) {
+    var gx = fk === 'tri' ? 1046 : -10, vines = [], stems = [], blos = [], leaves = '';
+    var mainHead = 'M' + (225.5 + gx) + ' ' + (109.585 + Y0).toFixed(1) + ' C' + (302 + gx) + ' ' + (134.085 + Y0).toFixed(1) + ' ' + (300.905 + gx).toFixed(1) + ' ' + (186.692 + Y0).toFixed(1) + ' ' + (377.5 + gx) + ' ' + (181.585 + Y0).toFixed(1);
+    var tr = [377.5 + gx, +(181.585 + Y0).toFixed(1)];
+    if (fk === 'tri') {
+      var m1 = mainHead + smooth([tr, [1462, -118], [1490, -168], [1502, -196]], true);
+      var l1 = smooth([[1150, -160], [1100, -112], [1056, -80], [1000, -60], [948, -80], [892, -140], [835, -198], [778, -148], [722, -86], [664, -64], [606, -82], [524, -118], [462, -168], [410, -198], [352, -134], [292, -74], [232, -88], [178, -142], [140, -172]]);
+      vines = [m1, l1];
+      stems = [stem(1000, -60), stem(664, -64), stem(292, -74)];
+      blos = [['c', 1502, -198, 100], ['c', 835, -200, 108], ['b', 410, -200, 98], ['a', 140, -172, 84]];
+      leaves = leavesAlong(m1, [[.55, 1, 'd', 1], [.8, -1, 'e', 1]]) +
+        leavesAlong(l1, [[.07, -1, 'e', 1], [.17, 1, 'd', 1], [.28, -1, 'a', 1], [.4, 1, 'd', 1], [.5, -1, 'e', 1], [.62, 1, 'a', 1], [.74, -1, 'd', 1], [.84, 1, 'e', 1], [.93, -1, 'a', .95]]);
+    } else {
+      var m2 = mainHead + smooth([tr, [412, -128], [440, -182], [455, -204]], true);
+      var l2 = smooth([[455, -204], [498, -150], [532, -96], [588, -62], [648, -72], [720, -142], [790, -204], [852, -142], [920, -78], [990, -62], [1064, -100], [1132, -162], [1200, -200], [1268, -132], [1330, -70], [1398, -88], [1448, -150], [1478, -180]]);
+      vines = [m2, l2];
+      stems = [stem(588, -62), stem(990, -62), stem(1330, -70)];
+      blos = [['c', 455, -206, 98], ['b', 790, -206, 98], ['c', 1200, -202, 106], ['a', 1478, -180, 84]];
+      leaves = leavesAlong(m2, [[.55, 1, 'd', 1], [.82, -1, 'e', 1]]) +
+        leavesAlong(l2, [[.08, 1, 'a', 1], [.18, -1, 'd', 1], [.3, 1, 'e', 1], [.41, -1, 'a', 1], [.52, 1, 'd', 1], [.62, -1, 'e', 1], [.73, 1, 'a', 1], [.84, -1, 'd', 1], [.94, 1, 'e', .95]]);
+    }
+    var W = sheetW(FOLDS[fk]);
+    var t = 'translate(' + gx + ' ' + Y0 + ')';
+    var outline = '<rect x="0" y="0" width="' + W + '" height="' + BH + '" fill="#181C62"/>' +
+      '<g fill="none" stroke="#181C62" stroke-linecap="round">' + vines.map(function (d) { return '<path d="' + d + '" stroke-width="17.4"/>'; }).join('') +
+      stems.map(function (d) { return '<path d="' + d + '" stroke-width="16.4"/>'; }).join('') + '</g>' +
+      '<g fill="none" transform="' + t + '">' + FP['Vector_20'] + FP['Vector_21'] + FP['Vector_31'] + FP['Group_2'] + '</g>';
+    var gold = '<g fill="none" stroke="url(#foil)" stroke-width="6.4" stroke-linecap="round">' + vines.concat(stems).map(function (d) { return '<path d="' + d + '"/>'; }).join('') + '</g>' +
+      '<g fill="none" transform="' + t + '">' + FP['Vector_33'] + FP['Vector_35'] + FP['Vector_36'] + '</g>';
+    var flora = leaves + '<g fill="none" transform="' + t + '">' + FP['Vector_28'] + FP['Frame 10'] + FP['Frame 12'] + '</g>' +
+      blos.map(function (b) { var B = BL[b[0]], k = b[3] / B.d; return P(B.n, b[1], b[2], +k.toFixed(3), 0, B.c); }).join('') +
+      '<g fill="none" transform="' + t + '">' + FP['Frame 9'] + FP['Frame 7'] + '</g>';
+    var goatFront = '<g fill="none" transform="' + t + '">' + FP['Group_10'] + '</g>';
+    // from behind: the same goat illustration, mirrored with the rest of the outline
+    return { W: W, out: outline + gold + flora + goatFront, inn: '<g transform="translate(' + W + ' 0) scale(-1 1)">' + outline + gold + flora + goatFront + '</g>' };
+  }
+
+  // ---------------- faces ----------------
+  var ART = {};
+  function ensureArt(fk) {
+    if (ART[fk]) return;
+    ART[fk] = buildArt(fk);
+    var g = document.getElementById('gdefs');
+    g.insertAdjacentHTML('beforeend', '<g id="art-' + fk + '-out">' + ART[fk].out + '</g><g id="art-' + fk + '-in">' + ART[fk].inn + '</g>');
+  }
+  function face(fk, side, i, idea) {
+    var f = FOLDS[fk], list = f[side], p = list[i], x = x0s(list)[i];
+    var el = document.createElement('div');
+    el.className = 'face';
+    el.style.width = 'calc(var(--u) * ' + p.w + ')'; el.style.height = 'calc(var(--u) * ' + (VZ + BH) + ')';
+    var key = p.k === 'idea' ? 'idea' + idea : p.k;
+    el.innerHTML = '<svg class="art" viewBox="' + x + ' ' + (-VZ) + ' ' + p.w + ' ' + (VZ + BH) + '" preserveAspectRatio="none" aria-hidden="true"><use href="#art-' + fk + '-' + side + '"/></svg>' +
+      '<div class="body ' + (/letter|give|idea2/.test(key) ? '' : 'on-navy') + '">' + C[key](p.w / 4) + '</div>';
+    return el;
+  }
+
+  // ---------------- 3D ----------------
+  var U3 = .5;
+  function pan(fk, outI, inI, idea, cls) {
+    var f = FOLDS[fk], d = document.createElement('div'), w = f.out[outI].w;
+    d.className = 'pan ' + cls; d.style.width = (w * U3) + 'px'; d.style.height = ((VZ + BH) * U3) + 'px';
+    return d;
+  }
+  function addFaces(d, fk, frontSide, frontI, idea) {
+    var otherSide = frontSide === 'out' ? 'in' : 'out', n = FOLDS[fk][frontSide].length;
+    var a = face(fk, frontSide, frontI, idea), b = face(fk, otherSide, n - 1 - frontI, idea);
+    b.classList.add('bk'); d.appendChild(a); d.appendChild(b);
+  }
+  function build3D(fk, idea) {
+    var rig = document.getElementById('rig'); rig.innerHTML = ''; rig.style.setProperty('--u', U3 + 'px');
+    var P0, P1, P2;
+    if (fk === 'tri') {
+      // seen from the front when closed: back panel B faces us with its inside; C (cover) hinges on B's left, A (flap) on B's right
+      P0 = pan(fk, 1, 1, idea, 'pB'); addFaces(P0, fk, 'in', 1, idea);
+      P1 = pan(fk, 2, 0, idea, 'pC'); addFaces(P1, fk, 'in', 0, idea);
+      P2 = pan(fk, 0, 2, idea, 'pA'); addFaces(P2, fk, 'in', 2, idea);
+      P1.style.left = (-PW * U3) + 'px'; P1.style.transformOrigin = '100% 50%';
+      P2.style.left = (PW * U3) + 'px'; P2.style.transformOrigin = '0 50%';
+      P0.appendChild(P1); P0.appendChild(P2);
+    } else {
+      P0 = pan(fk, 0, 2, idea, 'p1'); addFaces(P0, fk, 'out', 0, idea);
+      P1 = pan(fk, 1, 1, idea, 'p2'); addFaces(P1, fk, 'out', 1, idea);
+      P2 = pan(fk, 2, 0, idea, 'p3'); addFaces(P2, fk, 'out', 2, idea);
+      P1.style.left = (PW * U3) + 'px'; P1.style.transformOrigin = '0 50%';
+      P2.style.left = (PW * U3) + 'px'; P2.style.transformOrigin = '0 50%';
+      P0.appendChild(P1); P1.appendChild(P2);
+    }
+    P0.style.left = (-PW * U3 / 2) + 'px';
+    rig.appendChild(P0);
+  }
+  var POSE = {
+    tri: {
+      closed: { rig: 'rotateY(-18deg)', pC: 'translateZ(6px) rotateY(178.6deg)', pA: 'translateZ(1px) rotateY(-179.4deg)' },
+      open: { rig: 'translateX(0) rotateY(0deg)', pC: 'rotateY(24deg)', pA: 'rotateY(-24deg)' }
+    },
+    zig: {
+      closed: { rig: 'translateX(0) rotateY(-18deg)', p2: 'translateZ(-1px) rotateY(178.8deg)', p3: 'translateZ(2px) rotateY(-178.8deg)' },
+      open: { rig: 'translateX(-260px) rotateY(10deg)', p2: 'rotateY(-34deg)', p3: 'rotateY(34deg)' }
+    }
+  };
+  var D = { yaw: 0, pitch: 0 }; // extra turn from dragging with the mouse
+  function pose(fk, st, view) {
+    var p = POSE[fk][st], rig = document.getElementById('rig');
+    rig.style.transform = 'rotateX(' + D.pitch.toFixed(1) + 'deg) rotateY(' + D.yaw.toFixed(1) + 'deg) ' + (view === 'back' ? 'rotateY(180deg) ' : '') + p.rig;
+    Object.keys(p).forEach(function (k) { if (k !== 'rig') { var e = rig.querySelector('.' + k); if (e) e.style.transform = p[k]; } });
+  }
+
+  // ---------------- state ----------------
+  var Q = new URLSearchParams(location.search);
+  var S = { fold: Q.get('fold') === 'zig' ? 'zig' : 'tri', idea: /^[23]$/.test(Q.get('idea')) ? Q.get('idea') : '2',
+    state: /^(closed|open)$/.test(Q.get('state')) ? Q.get('state') : 'closed', view: Q.get('view') === 'back' ? 'back' : 'front' };
+  function syncButtons() {
+    document.querySelectorAll('.seg').forEach(function (g) { g.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', S[g.dataset.key] === b.dataset.v); }); });
+    var q = new URLSearchParams({ fold: S.fold, idea: S.idea, state: S.state }); if (S.view === 'back') q.set('view', 'back');
+    history.replaceState(null, '', '?' + q.toString());
+  }
+  function renderAll() {
+    ensureArt(S.fold);
+    build3D(S.fold, S.idea);
+    document.body.classList.add('preload'); pose(S.fold, S.state, S.view);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { document.body.classList.remove('preload'); }); });
+    syncButtons();
+  }
+  document.querySelectorAll('.seg').forEach(function (g) {
+    g.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var key = g.dataset.key;
+      S[key] = b.dataset.v;
+      if (key === 'view') { D.yaw = 0; D.pitch = 0; }
+      if (key === 'idea') { // turn to where the open panel can be seen
+        D.yaw = 0; D.pitch = 0;
+        if (S.fold === 'tri') S.view = 'back';            // tri-fold: it is the back cover
+        else { S.state = 'open'; S.view = 'front'; }      // zigzag: side A, only seen fully open
+        build3D(S.fold, S.idea); pose(S.fold, S.state, S.view); syncButtons(); return;
+      }
+      if (key === 'state' || key === 'view') { pose(S.fold, S.state, S.view); syncButtons(); } else renderAll();
+    });
+  });
+  (function () {
+    var st = document.querySelector('.stage3d'), start = null;
+    st.addEventListener('pointerdown', function (e) { start = { x: e.clientX, y: e.clientY, yaw: D.yaw, pitch: D.pitch }; st.setPointerCapture(e.pointerId); st.classList.add('dragging'); });
+    st.addEventListener('pointermove', function (e) {
+      if (!start) return;
+      D.yaw = start.yaw + (e.clientX - start.x) * .45;
+      D.pitch = Math.max(-25, Math.min(25, start.pitch - (e.clientY - start.y) * .25));
+      pose(S.fold, S.state, S.view);
+    });
+    function end() { start = null; st.classList.remove('dragging'); }
+    st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
+  })();
+  // dial values: vis = whole visualizer (stage + scene), height = stage height, scene = scene div only
+  var DIAL0 = { vis: 0.64, height: 1.18, scene: 1.16, persp: 1250, top: 67 }, DV;
+  try { DV = Object.assign({}, DIAL0, JSON.parse(localStorage.getItem('lny3p-dials-v2') || '{}')); } catch (e) { DV = Object.assign({}, DIAL0); }
+  function fit() {
+    var st = document.querySelector('.stage3d'), sc = st.querySelector('.scene'), rig = document.getElementById('rig');
+    var f = Math.min(2.2, st.clientWidth / 1100) * DV.vis;
+    // keep the whole page inside one viewport height: shrink the stage (and the card with it) if it would run past the bottom
+    var avail = innerHeight - (st.getBoundingClientRect().top + scrollY) - 16;
+    if (560 * f * DV.height > avail) f = Math.max(.2, avail / (560 * DV.height));
+    st.style.setProperty('--fit', f.toFixed(3)); st.style.height = Math.round(560 * f * DV.height) + 'px';
+    sc.style.transform = 'scale(' + DV.scene + ')'; sc.style.transformOrigin = '50% 30%'; sc.style.perspective = DV.persp + 'px';
+    rig.style.top = DV.top + 'px';
+  }
+  (function () {
+    var box = document.getElementById('dials');
+    if (/[?&]dials=1/.test(location.search)) box.hidden = false;
+    function fmt(k, v) { return k === 'persp' || k === 'top' ? Math.round(v) + ' px' : (+v).toFixed(2) + '×'; }
+    function paint() { box.querySelectorAll('input[data-k]').forEach(function (i) { i.value = DV[i.dataset.k]; box.querySelector('output[data-for="' + i.dataset.k + '"]').textContent = fmt(i.dataset.k, DV[i.dataset.k]); }); }
+    box.addEventListener('input', function (e) { var k = e.target.dataset.k; if (!k) return; DV[k] = +e.target.value; localStorage.setItem('lny3p-dials-v2', JSON.stringify(DV)); paint(); fit(); });
+    document.getElementById('dialsReset').addEventListener('click', function () { DV = Object.assign({}, DIAL0); localStorage.removeItem('lny3p-dials-v2'); paint(); fit(); });
+    document.getElementById('dialsCopy').addEventListener('click', function (e) { var t = JSON.stringify(DV); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { e.target.textContent = 'Copied'; setTimeout(function () { e.target.textContent = 'Copy values'; }, 1200); }, function () { prompt('Dial values', t); }); });
+    var tg = document.getElementById('dialsToggle');
+    box.querySelector('header').addEventListener('click', function () { var c = box.classList.toggle('closed'); tg.textContent = c ? 'Show' : 'Hide'; tg.setAttribute('aria-expanded', !c); });
+    paint();
+  })();
+  addEventListener('resize', fit); fit();
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(renderAll);
+})();
+</script>
+</body>
+</html>
