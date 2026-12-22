@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Where Kindness Blooms · 3D tri-fold</title>
+<title>Where Kindness Blooms · 3D fold mockup</title>
 <link rel="stylesheet" href="assets/brand.css">
 <style>
   html, body { height: 100%; }
@@ -12,11 +12,11 @@
 
   header.top { padding: 28px 20px 8px; }
   .rule { width: 36px; height: 3px; background: var(--ntu-red); margin-bottom: 12px; }
-  h1 { margin: 6px 0 4px; font-size: 26px; font-weight: 900; text-transform: uppercase; line-height: 1.05; }
+  h1 { margin: 6px 0 4px; font-size: 26px; font-weight: 400; text-transform: uppercase; line-height: 1.05; }
   .bar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 10px 20px 12px; }
   .seg { display: inline-flex; border-radius: 999px; background: var(--paper); padding: 3px;
     box-shadow: 0 1px 0 rgba(24,28,98,.06), 0 6px 18px -12px rgba(24,28,98,.4); }
-  .seg button { font: 500 12px/1 var(--font); letter-spacing: .06em; color: var(--ntu-blue); background: none; border: 0;
+  .seg button { font: 400 12px/1 var(--font); letter-spacing: .06em; color: var(--ntu-blue); background: none; border: 0;
     padding: 9px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
   .seg button[aria-pressed="true"] { background: var(--ntu-blue); color: var(--paper); }
   .seg button:focus-visible, .stage3d:focus-visible { outline: 2px solid var(--ntu-red); outline-offset: 2px; }
@@ -31,26 +31,27 @@
 
   /* ---------- 3D card. 1 px = 0.25 mm, scaled to the stage by the rig ---------- */
   .scene { position: absolute; inset: 0; perspective-origin: 50% 50%; }
-  .rig { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+  /* --a letter / cover, --b quote / back cover, --c Scan to Give / inspiration. Gate fold: the flap is 3 mm narrower
+     so it tucks in. Accordion: three equal 99 mm panels. */
+  .rig { --a: 400px; --b: 400px; --c: 388px; position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+  .rig.accordion { --a: 396px; --b: 396px; --c: 396px; }
   .pan { position: absolute; top: 0; height: 840px; transform-style: preserve-3d; }
-  .quote { left: 0; width: 400px; }
-  .cover { left: -400px; width: 400px; transform-origin: 100% 50%; }
-  .flap  { left: 400px; width: 388px; transform-origin: 0 50%; }
+  .quote { left: 0; width: var(--b); }
+  .cover { left: calc(-1 * var(--a)); width: var(--a); transform-origin: 100% 50%; }
+  .flap  { left: var(--b); width: var(--c); transform-origin: 0 50%; }
   .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
     background-size: 1188px 840px; background-repeat: no-repeat; }
   .face.in  { background-image: url("assets/kindness-blooms-3d/inside@3x.jpg"); }
   .face.out { background-image: url("assets/kindness-blooms-3d/outside@3x.jpg"); transform: rotateY(180deg); }
   .cover .in  { background-position: 0 0; }        /* letter */
-  .quote .in  { background-position: -400px 0; }   /* student quote */
-  .flap  .in  { background-position: -800px 0; }   /* Scan to Give */
+  .flap  .in  { background-position: calc(-1 * (var(--a) + var(--b))) 0; }   /* Scan to Give */
   .flap  .out { background-position: 0 0; }        /* inspiration */
-  .quote .out { background-position: -388px 0; }   /* back cover, NTU logo */
-  .cover .out { background-position: -788px 0; }   /* front cover, goat */
-  /* When a fold is fairly flat, the middle panel runs 1px of the same artwork under that neighbour (--lc cover side,
+  .cover .out { background-position: calc(-1 * (var(--c) + var(--b))) 0; }   /* front cover, goat */
+  /* When a fold is fairly flat, the middle panel runs about 1px of the same artwork under that neighbour (--lc cover side,
      --lf flap side), so no hairline shows along the fold. */
-  .quote .in  { left: calc(-1 * var(--lc, 0px)); right: calc(-1 * var(--lf, 0px)); background-position: calc(-400px + var(--lc, 0px)) 0; }
-  .quote .out { left: calc(-1 * var(--lf, 0px)); right: calc(-1 * var(--lc, 0px)); background-position: calc(-388px + var(--lf, 0px)) 0;
-    transform-origin: calc(200px + var(--lf, 0px)) 50%; }
+  .quote .in  { left: calc(-1 * var(--lc, 0px)); right: calc(-1 * var(--lf, 0px)); background-position: calc(var(--lc, 0px) - var(--a)) 0; }  /* student quote */
+  .quote .out { left: calc(-1 * var(--lf, 0px)); right: calc(-1 * var(--lc, 0px)); background-position: calc(var(--lf, 0px) - var(--c)) 0;  /* back cover, NTU logo */
+    transform-origin: calc(var(--b) / 2 + var(--lf, 0px)) 50%; }
   .face i { position: absolute; inset: 0; background: #080a2c; opacity: 0; }
   .quote .in b { position: absolute; inset: 0; opacity: 0; background: linear-gradient(to left, rgba(4,5,28,.75), rgba(4,5,28,0) 95%); }
 </style>
@@ -62,6 +63,7 @@
 </header>
 
 <div class="bar" role="toolbar" aria-label="View options">
+  <div class="seg" data-key="fold"><button data-v="gate">Gate fold</button><button data-v="accordion">Accordion fold</button></div>
   <div class="seg" data-key="state"><button data-v="closed">1 · Closed</button><button data-v="opening">2 · Opening</button><button data-v="open">3 · Open</button></div>
   <div class="seg" data-key="view"><button data-v="front">Front</button><button data-v="back">Back</button></div>
 </div>
@@ -86,33 +88,42 @@
   });
   var cast = $('.quote .in b');
 
-  /* Poses. cover / flap = fold angle in degrees (0 flat, 180 folded shut) and height above the quote panel.
+  /* Poses. cover / flap = fold angle in degrees (0 flat, 180 folded shut, minus = folds backwards) and height above the quote panel.
      fx tucks the folded flap in a hair so its edge stays hidden behind the closed cover.
      cx, cz = the point the card turns about; ext = width to fit on screen, fit = share of the stage height. */
-  var POSE = [
-    { cover: 179.9, flap: 179.95, cz1: 1.2, fz: .3, fx: -3, cx: 200, cz: 2,   ext: 440,  fit: .84, yaw: -18, pitch: 0 },   // closed
-    { cover: 48,    flap: 128,   cz1: 0, fz: 0, fx: 0, cx: 75,  cz: 110, ext: 900,  fit: .76, yaw: 8,   pitch: -8 },  // opening
-    { cover: 0,     flap: 0,     cz1: 0, fz: 0, fx: 0, cx: 194, cz: 0,   ext: 1188, fit: .84, yaw: 0,   pitch: 0 }    // open, flat
-  ];
+  var POSES = {
+    gate: [
+      { cover: 179.9, flap: 179.95, cz1: 1.2, fz: .3, fx: -3, cx: 200, cz: 2, ext: 440, fit: .84, yaw: -18, pitch: 0 },   // closed
+      { cover: 48, flap: 128, cz1: 0, fz: 0, fx: 0, cx: 75, cz: 110, ext: 900, fit: .76, yaw: 8, pitch: -8 },             // opening
+      { cover: 0, flap: 0, cz1: 0, fz: 0, fx: 0, cx: 194, cz: 0, ext: 1188, fit: .84, yaw: 0, pitch: 0 }                  // open, flat
+    ],
+    accordion: [
+      { cover: 179.9, flap: -179.9, cz1: .6, fz: -.6, fx: 0, cx: 198, cz: 0, ext: 440, fit: .84, yaw: -18, pitch: 0 },
+      { cover: 55, flap: -55, cz1: 0, fz: 0, fx: 0, cx: 198, cz: 0, ext: 1070, fit: .76, yaw: -24, pitch: -8 },
+      { cover: 0, flap: 0, cz1: 0, fz: 0, fx: 0, cx: 198, cz: 0, ext: 1188, fit: .84, yaw: 0, pitch: 0 }
+    ]
+  };
   var STATES = ['closed', 'opening', 'open'];
   function lerp(a, b, t) { return a + (b - a) * t; }
   function clamp(x) { return Math.max(0, Math.min(1, x)); }
   function ease(t) { return t * t * (3 - 2 * t); }
 
   var Q = new URLSearchParams(location.search);
-  var S = { state: STATES.indexOf(Q.get('state')) >= 0 ? Q.get('state') : 'closed', view: Q.get('view') === 'back' ? 'back' : 'front' };
-  /* fold runs 0 closed, 1 opening, 2 open; turn runs 0 front, 180 back; yaw and pitch come from dragging */
-  var now = { fold: STATES.indexOf(S.state), turn: S.view === 'back' ? 180 : 0, yaw: 0, pitch: 0 };
+  var S = { fold: Q.get('fold') === 'accordion' ? 'accordion' : 'gate', state: STATES.indexOf(Q.get('state')) >= 0 ? Q.get('state') : 'closed', view: Q.get('view') === 'back' ? 'back' : 'front' };
+  var shown = S.fold; // the fold being drawn; it only swaps while the sheet is flat, when both folds look the same
+  /* open runs 0 closed, 1 opening, 2 open; turn runs 0 front, 180 back; yaw and pitch come from dragging */
+  var now = { open: STATES.indexOf(S.state), turn: S.view === 'back' ? 180 : 0, yaw: 0, pitch: 0 };
 
   function shade(deg) { // darker the further a face turns from a light at the front left
     return .5 * (1 - Math.max(0, Math.cos((deg + 12) * Math.PI / 180))) ;
   }
 
   function draw() {
-    var i = now.fold >= 1 ? 1 : 0, t = now.fold - i, a = POSE[i], b = POSE[i + 1], p = {};
+    var i = now.open >= 1 ? 1 : 0, t = now.open - i, a = POSES[shown][i], b = POSES[shown][i + 1], p = {};
+    rig.classList.toggle('accordion', shown === 'accordion');
     Object.keys(a).forEach(function (k) { p[k] = lerp(a[k], b[k], t); });
-    // The cover must be well clear before the flap lifts, and the flap must be down before the cover shuts.
-    if (i === 0) { var late = ease(clamp((t - .7) / .3)); p.flap = lerp(a.flap, b.flap, late); p.fz = lerp(a.fz, b.fz, late); p.fx = lerp(a.fx, b.fx, clamp(t / .1)); }
+    // Gate fold: the cover must be well clear before the flap lifts, and the flap must be down before the cover shuts.
+    if (i === 0 && shown === 'gate') { var late = ease(clamp((t - .7) / .3)); p.flap = lerp(a.flap, b.flap, late); p.fz = lerp(a.fz, b.fz, late); p.fx = lerp(a.fx, b.fx, clamp(t / .1)); }
 
     var W = stage.clientWidth, H = stage.clientHeight;
     var yaw = now.yaw + now.turn + p.yaw, pitch = now.pitch + p.pitch;
@@ -122,7 +133,8 @@
     var k = Math.min(H * Math.min(p.fit, .93 / grow) / 840, (W - (W < 600 ? 24 : 80)) / p.ext);
     scene.style.perspective = (2800 * k) + 'px';
     rig.style.transform = 'scale3d(' + k + ',' + k + ',' + k + ') rotateX(' + pitch + 'deg) rotateY(' + yaw + 'deg) translate3d(' + (-p.cx) + 'px,-420px,' + (-p.cz) + 'px)';
-    rig.style.setProperty('--lc', p.cover < 75 ? '1px' : '0px'); rig.style.setProperty('--lf', p.flap < 75 ? '1px' : '0px');
+    var lap = Math.max(1, .8 / k) + 'px'; // about one screen pixel on small stages
+    rig.style.setProperty('--lc', p.cover < 75 ? lap : '0px'); rig.style.setProperty('--lf', Math.abs(p.flap) < 75 ? lap : '0px');
     var ang = { quote: 0, cover: p.cover, flap: -p.flap };
     panels[1].el.style.transform = 'translate3d(' + p.fx + 'px,0,' + p.fz + 'px) rotateY(' + ang.flap + 'deg)';
     panels[2].el.style.transform = 'translateZ(' + p.cz1 + 'px) rotateY(' + ang.cover + 'deg)';
@@ -135,46 +147,46 @@
   }
 
   var raf = 0, still = matchMedia('(prefers-reduced-motion: reduce)');
-  function go() { // animate to S from wherever the card is
+  function busy() { return shown !== S.fold || now.open !== STATES.indexOf(S.state); }
+  /* Animate to S from wherever the card is. hand = the user is holding the card: fold only, leave the turning to them. */
+  function go(hand, quick) {
     cancelAnimationFrame(raf);
     // settle dragged turns to the nearest full turn so the card never spins the long way round
-    now.yaw = ((now.yaw + 180) % 360 + 360) % 360 - 180;
-    var from = Object.assign({}, now), to = { fold: STATES.indexOf(S.state), turn: S.view === 'back' ? 180 : 0, yaw: 0, pitch: 0 };
-    var ms = still.matches ? 0 : Math.max(1200, 1500 * Math.abs(to.fold - from.fold)), t0 = performance.now();
+    if (!hand) now.yaw = ((now.yaw + 180) % 360 + 360) % 360 - 180;
+    var refold = shown !== S.fold; // changing fold: open out flat, swap, then fold up the other way
+    var goal = refold ? 2 : STATES.indexOf(S.state), dist = Math.abs(goal - now.open);
+    var from = Object.assign({}, now), to = { open: goal };
+    if (!hand) { to.turn = S.view === 'back' ? 180 : 0; to.yaw = 0; to.pitch = 0; }
+    var ms = still.matches || (refold && !dist) ? 0 : refold ? 700 + 300 * dist : quick ? 700 + 450 * dist : Math.max(1200, 1500 * dist), t0 = performance.now();
     (function step(t) {
       var x = ms ? clamp((t - t0) / ms) : 1, e = ease(x);
       Object.keys(to).forEach(function (k) { now[k] = lerp(from[k], to[k], e); });
+      if (x === 1 && refold) { shown = S.fold; draw(); go(hand, true); return; }
       draw();
       if (x < 1) raf = requestAnimationFrame(step);
     })(t0);
   }
   function sync() {
     document.querySelectorAll('.seg').forEach(function (g) { g.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', S[g.dataset.key] === b.dataset.v); }); });
-    var q = new URLSearchParams({ state: S.state }); if (S.view === 'back') q.set('view', 'back');
+    var q = new URLSearchParams({ fold: S.fold, state: S.state }); if (S.view === 'back') q.set('view', 'back');
     try { history.replaceState(null, '', '?' + q); } catch (e) { /* some browsers refuse this for local files */ }
   }
   document.querySelectorAll('.seg').forEach(function (g) {
     g.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
-      S[g.dataset.key] = b.dataset.v; sync(); go();
+      S[g.dataset.key] = b.dataset.v; sync(); go(false);
     });
   });
 
   function turnBy(dy, dp) { now.yaw += dy; now.pitch = Math.max(-35, Math.min(35, now.pitch + dp)); draw(); }
   var last = null;
-  stage.addEventListener('pointerdown', function (e) { cancelAnimationFrame(raf); settleFold(); last = { x: e.clientX, y: e.clientY }; stage.setPointerCapture(e.pointerId); stage.classList.add('dragging'); });
+  stage.addEventListener('pointerdown', function (e) { cancelAnimationFrame(raf); if (busy()) go(true, true); last = { x: e.clientX, y: e.clientY }; stage.setPointerCapture(e.pointerId); stage.classList.add('dragging'); });
   stage.addEventListener('pointermove', function (e) {
     if (!last) return;
     turnBy((e.clientX - last.x) * .45, -(e.clientY - last.y) * .25); last = { x: e.clientX, y: e.clientY };
   });
   function end() { last = null; stage.classList.remove('dragging'); }
   stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
-  // grabbing the card mid-animation: let the fold finish while the hand controls the turn
-  function settleFold() {
-    var f0 = now.fold, f1 = STATES.indexOf(S.state); if (f0 === f1) return;
-    var t0 = performance.now(), ms = 1500 * Math.abs(f1 - f0);
-    (function step(t) { var x = clamp((t - t0) / ms); now.fold = lerp(f0, f1, ease(x)); draw(); if (x < 1) raf = requestAnimationFrame(step); })(t0);
-  }
   stage.addEventListener('keydown', function (e) {
     var d = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key];
     if (d) { e.preventDefault(); turnBy(d[0], d[1]); }
